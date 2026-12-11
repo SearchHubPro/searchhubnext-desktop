@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12d">
+  <meta name="sh-build" content="2026-12-12e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -994,6 +994,7 @@
         <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; white-space: nowrap; min-width: 800px;">
           <thead>
             <tr style="background: #edf2f7; border-bottom: 2px solid #cbd5e0;">
+              <th style="padding: 6px; width:52px;"></th>
               <th style="padding: 10px; color:#4a5568;">商品名</th>
               
               <th style="padding: 6px;">
@@ -4358,7 +4359,7 @@ async function syncPatrolData() {
           const start = (monthlyCurrentPage - 1) * ITEMS_PER_PAGE; const pageItems = filtered.slice(start, start + ITEMS_PER_PAGE);
           
           if (pageItems.length === 0) { 
-            listDiv.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:#a0aec0; font-weight:bold;">見つかりませんでした。</td></tr>`; 
+            listDiv.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:#a0aec0; font-weight:bold;">見つかりませんでした。</td></tr>`; 
             pagiDiv.style.display = 'none'; 
             return; 
           }
@@ -5754,13 +5755,13 @@ async function syncPatrolData() {
           if (allBtn) allBtn.style.display = window.BULK_SPAPI ? '' : 'none';
           renderBulkRegisterTable();
         } else {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:#a0aec0;">現在、一括登録対象（納品待ち）の商品はありません。</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:#a0aec0;">現在、一括登録対象（納品待ち）の商品はありません。</td></tr>';
           globalBulkData = [];
           updateBulkCount();
         }
       } catch (err) {
         loading.style.display = 'none';
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:#e53e3e; font-weight:bold;">❌ 通信エラーが発生しました</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:#e53e3e; font-weight:bold;">❌ 通信エラーが発生しました</td></tr>';
       }
     }
     // 🌟【重複ASIN】同じASINが2行以上ある時は、その行をオレンジにして「⚠ 重複」と出す。
@@ -5791,6 +5792,7 @@ async function syncPatrolData() {
         const dupMark = dupN ? `<div style="font-size:10px; font-weight:bold; color:#c05621; margin-top:2px;">⚠ 重複 ${dupN}/${total}</div>` : '';
         html += `
         <tr id="bulk_row_${item.sku}" data-dup-n="${dupN}" data-sku-asin="${skuIsAsin ? 1 : 0}" style="border-bottom: 1px solid #e2e8f0; background: ${rowBg};">
+          <td style="padding: 6px; width:52px; text-align:center;">${item.img ? `<img src="${escapeHtml(item.img)}" loading="lazy" style="width:48px; height:48px; object-fit:contain; border-radius:4px; background:#fff;">` : '<div style="width:48px; height:48px; border-radius:4px; background:#edf2f7;"></div>'}</td>
           <td style="padding: 12px 10px; max-width: 200px; white-space: normal; overflow: hidden; text-overflow: ellipsis; line-height: 1.4;">${escapeHtml(item.title)}</td>
           <td style="padding: 12px 10px; font-weight: bold; text-align: center; color: #1a365d;">${escapeHtml(item.asin)}${dupMark}</td>
           <td style="padding: 12px 10px; font-family: monospace; text-align: center; color: #4a5568;">${escapeHtml(item.sku)}${skuIsAsin ? '<div style="font-size:10px; font-weight:bold; color:#c53030; margin-top:2px; font-family:sans-serif;">⚠ SKUがASINだけです</div>' : ''}</td>
@@ -5798,10 +5800,10 @@ async function syncPatrolData() {
           <td style="padding: 10px; cursor: pointer; background: #ebf8ff; border: 1px dashed #90cdf4; max-width: 250px; white-space: normal;" onclick="openBulkDescModal('${item.sku}')">
             <div id="bulk_desc_${item.sku}" style="font-size:11px; line-height: 1.4; color: #4a5568;">${escapeHtml(item.desc)}</div>
           </td>
-          <td style="padding: 12px 10px; text-align: center; font-weight: 900; font-size: 15px; color: #1a365d;">${escapeHtml(item.ao)}</td>
+          <td id="bulk_ao_${item.sku}" style="padding: 12px 10px; text-align: center; font-weight: 900; font-size: 15px; color: #1a365d;">${escapeHtml(item.ao)}</td>
           <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: #4a5568;">${escapeHtml(item.price)}</td>
           <td style="padding: 12px 10px; text-align: center;">
-            ${window.BULK_SPAPI ? `<div style="display:flex; flex-direction:column; gap:4px; margin-bottom:6px;"><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 出品チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="background:#2b6cb0; color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 Amazonに出品</button></div>` : ''}
+            ${window.BULK_SPAPI ? `<div style="display:flex; flex-direction:column; gap:4px; margin-bottom:6px;"><button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)}">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 出品チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="background:#2b6cb0; color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 Amazonに出品</button></div>` : ''}
             <button onclick="excludeBulkItem('${item.sku}')" style="background: #e53e3e; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
               除外
             </button>
@@ -5844,15 +5846,32 @@ async function syncPatrolData() {
         btnEl.innerHTML = old; btnEl.disabled = false;
       }
     }
+    // 🌟【FBA/自己発送】行ごとに切り替える(初めはFBA)。出品する時はここで選んだ方で出す。
+    function bulkChStyle(ch) {
+      return ch === 'MFN'
+        ? 'background:#fefcbf; color:#975a16; border:1px solid #f6e05e; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;'
+        : 'background:#e6fffa; color:#234e52; border:1px solid #81e6d9; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;';
+    }
+    function bulkToggleChannel(sku) {
+      const item = (globalBulkData || []).find(x => x.sku === sku);
+      if (!item) return;
+      item.channel = item.channel === 'MFN' ? 'FBA' : 'MFN';
+      item.ao = item.channel === 'MFN' ? 'DEFAULT' : 'AMAZON_JP';
+      const b = document.getElementById('bulk_ch_' + sku);
+      if (b) { b.innerText = item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'; b.style.cssText = bulkChStyle(item.channel); }
+      const ao = document.getElementById('bulk_ao_' + sku);
+      if (ao) ao.innerText = item.ao;
+    }
     async function spapiListFromBulk(sku, preview, btnEl) {
       const item = (globalBulkData || []).find(x => x.sku === sku);
       if (!item) return;
       const price = Math.round(Number(item.price) || 0);
-      if (!preview && !confirm('Amazonに出品します(FBA・¥' + price.toLocaleString() + '・' + (item.condition || '') + ')。\n倉庫への納品はセラセンでいつも通り行ってください。よろしいですか？')) return;
+      const ch = item.channel === 'MFN' ? 'MFN' : 'FBA';
+      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + ')。' + (ch === 'FBA' ? '\n倉庫への納品はセラセンでいつも通り行ってください。' : '') + 'よろしいですか？')) return;
       const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       const old = btnEl.innerHTML; btnEl.disabled = true; btnEl.innerHTML = preview ? 'チェック中...' : '出品中...';
       try {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: 'FBA', preview: !!preview }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview }) });
         const j = await res.json();
         if (j.success) {
           showToast(j.message || 'OK');
@@ -5886,10 +5905,11 @@ async function syncPatrolData() {
         if (it) targets.push(it);
       });
       if (targets.length === 0) return alert('出品する行がありません' + (skuBad ? `\n(SKUがASINだけの${skuBad}件は外しています)` : ''));
-      if (!confirm(`表示中の${targets.length}件をAmazonに出品します(FBA・表の値段)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
+      const mfnN = targets.filter(t => t.channel === 'MFN').length;
+      if (!confirm(`表示中の${targets.length}件をAmazonに出品します(表の値段・FBA ${targets.length - mfnN}件／自己発送 ${mfnN}件)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
       const old = btnEl.innerHTML; btnEl.disabled = true;
       const call = async (it, preview) => {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: 'FBA', preview: preview }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview }) });
         return await res.json();
       };
       const ok = [], ng = [];
