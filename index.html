@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12i">
+  <meta name="sh-build" content="2026-12-12j">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -4375,7 +4375,7 @@ async function syncPatrolData() {
           const kw = document.getElementById(prefix + '-search-kw').value.toLowerCase().trim();
           let filtered = monthData.items;
           if (kw) {
-             filtered = monthData.items.filter(item => (item.title && item.title.toLowerCase().includes(kw)) || (item.asin && item.asin.toLowerCase().includes(kw)) || (item.orderNum && item.orderNum.toLowerCase().includes(kw)));
+             filtered = monthData.items.filter(item => (item.title && item.title.toLowerCase().includes(kw)) || (item.asin && item.asin.toLowerCase().includes(kw)) || (item.orderNum && item.orderNum.toLowerCase().includes(kw)) || (item.sku && item.sku.toLowerCase().includes(kw)));
           }
           
           const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE) || 1;
@@ -4391,6 +4391,9 @@ async function syncPatrolData() {
           let html = "";
           pageItems.forEach(item => {
             let nameAndOrder = escapeHtml(item.title);
+            if (item.sku) {
+              nameAndOrder += `<div style="font-size:10px; color:#4a5568; margin-top:2px; font-family:monospace; font-weight:bold;">SKU: ${escapeHtml(item.sku)}</div>`;
+            }
             if (item.orderNum) {
               nameAndOrder += `<div style="font-size:10px; color:#718096; margin-top:2px; font-family:monospace; font-weight:bold;">注文番号: ${escapeHtml(item.orderNum)}</div>`;
             }
