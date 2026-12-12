@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13e">
+  <meta name="sh-build" content="2026-12-13f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -5229,6 +5229,7 @@ async function syncPatrolData() {
             <div class="sales-data" style="font-size:11px;">
               <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:2px;">売上: ¥${Number(item.estimated ? item.estSales : (item.sales || 0)).toLocaleString()}${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}</div>
               <div style="color:#4a5568; font-weight:bold; margin-bottom:2px;">送料: ${Number(item.shipping || 0) < 0 ? '-' : ''}¥${Math.abs(Number(item.shipping || 0)).toLocaleString()}</div>
+              ${shipDeadlineHtml(item)}
               ${quickShipHtml(item)}
               <div title="${feeDetailLines(item).join('&#10;')}" style="color:#e53e3e; font-weight:bold; cursor:help; text-decoration:underline dotted;">手数料: ${item.estimated ? '-¥' + Math.abs(Number(item.estFee || 0)).toLocaleString() + '(見込)' : (item.fee < 0 ? '' : '-') + '¥' + Math.abs(Number(item.fee || 0)).toLocaleString()}</div>
             </div>
@@ -6825,7 +6826,7 @@ async function syncPatrolData() {
       const pill = (t, bg, fg) => `<span style="background:${bg}; color:${fg}; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-right:4px; white-space:nowrap;">${escapeHtml(t)}</span>`;
       const ch = item.shipChannel === 'FBA' ? pill('FBA', '#e9d8fd', '#553c9a') : (mfn ? pill('自己発送', '#e2e8f0', '#2d3748') : '');
       const out = ch + (st ? pill(st[0], st[1], st[2]) : '') + (sv ? pill(sv, '#feebc8', '#c05621') : '');
-      return out ? `<div style="margin-top:3px;">${out}</div>` : '';
+      return (out ? `<div style="margin-top:3px;">${out}</div>` : '') + shipDeadlineHtml(item);
     }
     // 🌟(66回目)販売日をセラセンと同じ形で出す。時刻が分かる注文は「2026年12月12日(土) 13:29」、分からない古い注文は曜日まで
     function orderDateLabel(item) {
@@ -6869,6 +6870,19 @@ async function syncPatrolData() {
         if (!j.success) { alert('保存できませんでした: ' + (j.message || '')); btn.disabled = false; btn.innerText = old; return; }
         loadLedgerData(true);
       } catch (e) { alert('通信に失敗しました'); btn.disabled = false; btn.innerText = old; }
+    }
+    // 🌟(69回目)自己発送で、まだ発送していない注文の出荷期限。今日なら橙、過ぎたら赤
+    function shipDeadlineHtml(item) {
+      if (item.shipChannel !== 'MFN' || !item.latestShipDate) return '';
+      if (!['Pending', 'Unshipped', 'PartiallyShipped'].includes(item.orderStatus || '')) return '';
+      const ms = Date.parse(item.latestShipDate); if (!ms) return '';
+      const W = ['日', '月', '火', '水', '木', '金', '土'];
+      const d = new Date(ms + 9 * 3600000), now = Date.now();
+      const day = (x) => new Date(x + 9 * 3600000).toISOString().slice(0, 10);
+      const txt = `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${W[d.getUTCDay()]}) ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+      const over = now > ms, today = day(ms) === day(now);
+      const bg = over ? '#fed7d7' : (today ? '#feebc8' : '#ebf8ff'), fg = over ? '#c53030' : (today ? '#c05621' : '#2c5282');
+      return `<div style="margin-top:3px;"><span style="background:${bg}; color:${fg}; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; white-space:nowrap;">${over ? '⚠️ 発送期限を過ぎました ' + txt : '🕒 発送期限 ' + txt + 'まで'}</span></div>`;
     }
     // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
     function openInventoryAnalysis() {
