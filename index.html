@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13z4">
+  <meta name="sh-build" content="2026-12-13z5">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -449,6 +449,7 @@
         <button class="home-tab-btn active" onclick="switchHomeTab('turnover', this)">ダッシュボード</button>
         <button class="home-tab-btn" onclick="switchHomeTab('purchase', this)">仕入</button>
         <button class="home-tab-btn" onclick="switchHomeTab('sales', this)">販売</button>
+        <button class="home-tab-btn" onclick="switchHomeTab('fund', this)">資金</button>
       </div>
       
       <div id="homeGraphContent">
@@ -456,11 +457,8 @@
       </div>
       
       <div id="homeMonthTabsArea" style="display:none;"></div>
-    </div>
-    
-    <div class="pc-dashboard-top-wrapper">
-      
-      <div class="pc-forecast-panel">
+      <!-- 🌟(13z5)スマホと同じく、カード支払予測は「資金」タブを押した時だけ出す -->
+      <div class="pc-forecast-panel" id="homeFundPanel" style="display:none; margin-top:12px;">
         <div style="background: #f7fafc; border-bottom: 1px solid #e2e8f0; padding: 16px; font-weight: bold; color: #1a365d; font-size: 14px; display:flex; align-items:center; gap:8px;">
           <i class="fas fa-credit-card" style="color:#3182ce;"></i> 次回カード支払予測
         </div>
@@ -468,6 +466,11 @@
           <div style="text-align:center; color:#a0aec0; font-size:12px; padding:20px;">⌛ 同期中...</div>
         </div>
       </div>
+    </div>
+    
+    <!-- 🌟(13z5)ホーム下段の「カード支払予測」「在庫」の枠は出さない(在庫は月別販売情報の📦在庫分析で見る)。中の数字を書き込む処理があるので枠ごと隠しておく -->
+    <div class="pc-dashboard-top-wrapper" style="display:none !important;">
+      
      <div class="pc-only-inventory-panel" style="margin:0 !important; border:none; box-shadow:none; display: flex; flex-direction: column; height: 100%;">
         <div style="display: flex; border-bottom: 1px solid #e2e8f0; background: #f7fafc; flex-shrink: 0;">
           <button id="tab-current-inv" onclick="switchInvTab('current')" style="flex: 1; padding: 16px; font-weight: bold; border: none; background: #fff; border-bottom: 3px solid #3182ce; color: #2b6cb0; cursor: pointer; transition: 0.3s; font-size:14px;">
@@ -2252,6 +2255,8 @@
       el.style.display = 'block';
     }
     function updateHomeView() {
+      // 🌟(13z5)資金タブの間は、裏のデータ更新でグラフが勝手に出ないようにする
+      if (currentHomeMode === 'fund') { applyHomeTabPanels('fund'); return; }
       const contentArea = document.getElementById('homeGraphContent');
       const monthArea = document.getElementById('homeMonthTabsArea');
       
@@ -2477,7 +2482,18 @@
       document.querySelectorAll('.home-tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentHomeMode = mode;
-      updateHomeView();
+      applyHomeTabPanels(mode);
+      if (mode !== 'fund') updateHomeView();
+    }
+    // 🌟(13z5)資金タブの時はグラフを隠してカード支払予測を出す。それ以外はグラフ
+    function applyHomeTabPanels(mode) {
+      const graph = document.getElementById('homeGraphContent');
+      const months = document.getElementById('homeMonthTabsArea');
+      const fund = document.getElementById('homeFundPanel');
+      const isFund = mode === 'fund';
+      if (graph) graph.style.display = isFund ? 'none' : '';
+      if (months && isFund) months.style.display = 'none';
+      if (fund) fund.style.display = isFund ? '' : 'none';
     }
     // 🌟【月は押したときに取りに行く】
     //   以前はダッシュボードを開いた時に、全部の月ぶんをサーバーで作って
