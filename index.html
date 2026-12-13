@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13i">
+  <meta name="sh-build" content="2026-12-13j">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -1685,6 +1685,11 @@
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">仕入値</label><input type="number" id="edit_buyPrice" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">送料/経費</label><input type="number" id="edit_expense" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
           <div><label style="font-size:11px; font-weight:bold; color:#3182ce;">販売予定</label><input type="number" id="edit_estPrice" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+          <label style="font-size:11px; font-weight:bold; color:#6b46c1; white-space:nowrap;">🎁 ポイント(%)</label>
+          <input type="number" id="edit_pointsPct" min="0" max="50" placeholder="0" style="width:70px; padding:8px; box-sizing:border-box; text-align:right;">
+          <span style="font-size:10px; color:#718096;">出品済みなら保存後、数分でAmazonに反映</span>
         </div>
       </div>
       <div style="background:#fff5f5; padding:10px; border-radius:8px; margin-top:12px; border:1px solid #feb2b2;">
@@ -5700,6 +5705,7 @@ async function syncPatrolData() {
       document.getElementById('edit_buyPrice').value = item.buyPrice || 0;
       document.getElementById('edit_expense').value = item.expense || 0;
       document.getElementById('edit_estPrice').value = item.estPrice || 0;
+      const ptEl = document.getElementById('edit_pointsPct'); if (ptEl) ptEl.value = Number(item.pointsPct) || 0; // 🌟(78回目)
       document.getElementById('edit_salesChannel').value = item.salesChannel || '';
       document.getElementById('edit_saleDate').value = item.sellDate || '';
       document.getElementById('edit_orderNum').value = item.orderNum || '';
@@ -5815,6 +5821,7 @@ async function syncPatrolData() {
         buyPrice: Number(document.getElementById('edit_buyPrice').value),
         expense: Number(document.getElementById('edit_expense').value),
         estPrice: Number(document.getElementById('edit_estPrice').value),
+        pointsPercent: Math.max(0, Math.min(50, Math.round(Number((document.getElementById('edit_pointsPct') || {}).value) || 0))), // 🌟(78回目)
         salesChannel: document.getElementById('edit_salesChannel').value,
         saleDate: document.getElementById('edit_saleDate').value,
         orderNum: document.getElementById('edit_orderNum').value,
@@ -5951,7 +5958,7 @@ async function syncPatrolData() {
           <td id="bulk_ao_${item.sku}" style="padding: 12px 10px; text-align: center; font-weight: 900; font-size: 15px; color: #1a365d;">${escapeHtml(item.ao)}</td>
           <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: #4a5568;">${escapeHtml(item.price)}</td>
           <td style="padding: 12px 10px; text-align: center;">
-            ${window.BULK_SPAPI ? `<div style="display:flex; flex-direction:column; gap:4px; margin-bottom:6px;"><label style="display:flex; align-items:center; gap:2px; font-size:10px; font-weight:bold; color:#6b46c1; white-space:nowrap;">P<input type="number" id="bulk_pts_${item.sku}" min="0" max="50" value="${Number(item.points) || 0}" title="ポイント率(%)" onchange="bulkSetPoints('${item.sku}', this.value)" style="width:38px; padding:5px 3px; border:1px solid #d6bcfa; border-radius:4px; text-align:right; font-size:12px; font-weight:bold;">%</label><button id="bulk_bat_${item.sku}" onclick="bulkOpenBattery('${item.sku}')" style="${batBtnStyle(item.battery)}">${batLabel(item.battery)}</button><button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)}">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 出品チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="background:#2b6cb0; color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 Amazonに出品</button></div>` : ''}
+            ${window.BULK_SPAPI ? `<div style="display:flex; flex-direction:column; gap:4px; margin-bottom:6px;"><button id="bulk_bat_${item.sku}" onclick="bulkOpenBattery('${item.sku}')" style="${batBtnStyle(item.battery)}">${batLabel(item.battery)}</button><button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)}">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 出品チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="background:#2b6cb0; color:#fff; border:none; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 Amazonに出品</button></div>` : ''}
             <button onclick="excludeBulkItem('${item.sku}')" style="background: #e53e3e; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
               除外
             </button>
@@ -6022,11 +6029,11 @@ async function syncPatrolData() {
       if (!item) return;
       const price = Math.round(Number(item.price) || 0);
       const ch = item.channel === 'MFN' ? 'MFN' : 'FBA';
-      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + '・ポイント' + (Number(item.points) || 0) + '%)。' + (ch === 'FBA' ? '\n倉庫への納品はセラセンでいつも通り行ってください。' : '') + 'よろしいですか？')) return;
+      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + ')。' + (ch === 'FBA' ? '\n倉庫への納品はセラセンでいつも通り行ってください。' : '') + 'よろしいですか？')) return;
       const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       const old = btnEl.innerHTML; btnEl.disabled = true; btnEl.innerHTML = preview ? 'チェック中...' : '出品中...';
       try {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview, points: Math.round(Number(item.points) || 0), battery: item.battery || { mode: 'none' } }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview, battery: item.battery || { mode: 'none' } }) });
         const j = await res.json();
         if (j.success) {
           showToast(j.message || 'OK');
@@ -6064,7 +6071,7 @@ async function syncPatrolData() {
       if (!confirm(`表示中の${targets.length}件をAmazonに出品します(表の値段・FBA ${targets.length - mfnN}件／自己発送 ${mfnN}件)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
       const old = btnEl.innerHTML; btnEl.disabled = true;
       const call = async (it, preview) => {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview, points: Math.round(Number(it.points) || 0), battery: it.battery || { mode: 'none' } }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview, battery: it.battery || { mode: 'none' } }) });
         return await res.json();
       };
       const ok = [], ng = [];
