@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13w">
+  <meta name="sh-build" content="2026-12-13x">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -1084,7 +1084,8 @@
           box-shadow: 0 2px 0 0 #cbd5e0;
         }
       </style>
-      <div style="overflow: auto; max-height: 65vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <!-- 🌟(13x)一覧の箱を画面の下までいっぱいに広げる(fitListBoxes) -->
+      <div class="fit-list" style="overflow: auto; max-height: 65vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table id="purchaseListTable" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; text-align: left; white-space: nowrap; min-width: 950px;">
           <thead>
             <tr>
@@ -2544,7 +2545,17 @@
         }, 500);
       }
     }
+    // 🌟(13x)一覧の箱(class="fit-list")を、箱の上端から画面の一番下までいっぱいに広げる。開いた時とウィンドウの大きさを変えた時に計算
+    function fitListBoxes() {
+      document.querySelectorAll('.fit-list').forEach(el => {
+        if (!el.offsetParent) return;
+        const topAbs = el.getBoundingClientRect().top + (window.scrollY || 0);
+        el.style.maxHeight = Math.max(260, Math.floor(window.innerHeight - topAbs - 14)) + 'px';
+      });
+    }
+    window.addEventListener('resize', () => fitListBoxes());
     function openView(viewId, isBack = false) {
+      setTimeout(fitListBoxes, 80); setTimeout(fitListBoxes, 600);
       // 🌟(13q)価格改定を普通に開いた時は「カート取られのみ」をオフ。ホームのお知らせから開いた時だけオン
       if (viewId === 'view-price' && !isBack) { window.PRICE_CART_ONLY = !!window.__priceCartOnlyNext; window.__priceCartOnlyNext = false; }
       // 🌟 離れる画面のスクロール位置を覚えておく
