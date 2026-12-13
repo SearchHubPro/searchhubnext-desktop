@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13s">
+  <meta name="sh-build" content="2026-12-13u">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -440,6 +440,8 @@
       <div id="todaySalesBand" style="display:none; margin-bottom:10px;"></div>
       <!-- 🌟【Amazonの残高】SP-APIの人だけ。押すとセラセンの支払い画面(振込の手続きはセラセンで) -->
       <div id="amazonBalanceBand" style="display:none; margin:-4px 0 10px;"></div>
+      <!-- 🌟(13u)カートを取られている商品がある時だけ出るお知らせ。PCはAmazonの残高の帯のすぐ下(横いっぱい)。押すと価格改定(カート取られのみ) -->
+      <div id="cartLostNotice" onclick="window.__priceCartOnlyNext = true; openView('view-price')" style="display:none; margin:0 0 10px; background:#fff5f5; border:1px solid #feb2b2; color:#c53030; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:bold; cursor:pointer; text-align:left;"></div>
       <div class="home-top-tabs">
         <button class="home-tab-btn active" onclick="switchHomeTab('turnover', this)">ダッシュボード</button>
         <button class="home-tab-btn" onclick="switchHomeTab('purchase', this)">仕入</button>
@@ -543,9 +545,6 @@
         <i class="fas fa-yen-sign" style="color:#1a365d;"></i>価格改定<span class="dash-badge" id="dash-badge-price"></span>
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">出品価格の確認・Amazonへ反映</span>
       </button>
-      <!-- 🌟(13m)カートを取られている商品がある時だけ出るお知らせ。PCは横に並ぶボタンが多いので、
-           2段目の左2マス(Amazonリサーチと価格改定の真下)に置く。押すと価格改定へ -->
-      <div id="cartLostNotice" onclick="window.__priceCartOnlyNext = true; openView('view-price')" style="display:none; grid-row:2; grid-column:1 / span 2; background:#fff5f5; border:1px solid #feb2b2; color:#c53030; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:bold; cursor:pointer; text-align:left; align-self:start;"></div>
       <button class="dash-btn" onclick="openView('view-manager-menu')">
         <i class="fas fa-chart-bar" style="color:#1a365d;"></i>SearchHub Manager
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">帳簿管理・月別分析・価格改定</span>
