@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13u">
+  <meta name="sh-build" content="2026-12-13v">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -116,9 +116,11 @@
     .dash-badge.active { display: block; animation: pop 0.3s ease; }
     /* 🌟(13s)仕入れリストの10サイトボタン: 5列×2段、全部同じ大きさ、サイトごとに色分け */
     .site-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
-    .site-btn { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 2px; background: #fff; border: 1.5px solid var(--sc, #cbd5e0); color: var(--sc, #2d3748); border-radius: 8px; font-size: 12px; font-weight: bold; text-decoration: none; white-space: nowrap; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent; }
+    .site-btn { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 2px; background: #fff; border: 1px solid #a0aec0; color: #4a5568; border-radius: 8px; font-size: 12px; font-weight: bold; text-decoration: none; white-space: nowrap; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent; }
     .site-btn:active { transform: translateY(1px) scale(0.97); box-shadow: none; background: #f7fafc; }
-    .site-grid.small .site-btn { height: 30px; font-size: 11px; border-radius: 7px; }
+    /* 🌟(13v)PCの仕入れリスト: 色分けをやめてグレー1色(スマホ13tと同じ)、1つ80×40px・文字13px */
+    .site-grid.small { grid-template-columns: repeat(5, 80px); gap: 6px; margin-top: 0; }
+    .site-grid.small .site-btn { height: 40px; font-size: 13px; border-radius: 8px; }
     .tabs-container { background-color: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; padding: 0 !important; }
     .tabs-container::-webkit-scrollbar { display: none; }
     /* 🌟 タブ帯を横にスクロールできるようにする。
@@ -6625,14 +6627,19 @@ async function syncPatrolData() {
             </div>
             <div style="font-size:11px; font-weight:bold; color:${rankColor};">${rankText}</div>
           </td>
-          <td style="max-width: 250px;">
-            <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight:bold; color:#1a365d; margin-bottom:6px; font-size:13px;" title="${title}">${item.hallOfFame ? '👑 ' : ''}${title}</div>
+          <td>
+           <!-- 🌟(13v)左に商品名など、右に10サイトボタン。商品名は2段まで -->
+           <div style="display:flex; align-items:center; gap:16px;">
+           <div style="flex:1; min-width:220px;">
+            <div style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:normal; line-height:1.4; font-weight:bold; color:#1a365d; margin-bottom:6px; font-size:13px;" title="${title}">${item.hallOfFame ? '👑 ' : ''}${title}</div>
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
               <span style="font-family:monospace; background:#fffaf0; color:#dd6b20; border:1px solid #fbd38d; padding:2px 6px; border-radius:4px; font-size:12px; font-weight:bold;">${asin}</span>
               <span style="font-size:12px; color:#4a5568; font-weight:bold;">型番: ${model}</span>
             </div>
             <div style="font-size:13px; color:#2d3748; font-weight:900; margin-top:8px; font-family:monospace;">ID: ${displayNo}　<span style="color:#718096; font-weight:bold;">登録: ${rDateStr}</span></div>
-            <div style="min-width:300px; max-width:340px; white-space:normal;">${siteButtonsHtml(item, false)}</div>
+           </div>
+           <div style="flex:0 0 auto;">${siteButtonsHtml(item, false)}</div>
+           </div>
           </td>
           <td style="text-align: center; vertical-align: middle;">
             <div style="font-size:14px; color:#2d3748; font-weight:900; margin-bottom:6px;">${pDateStr}</div>
@@ -6679,7 +6686,7 @@ async function syncPatrolData() {
       if (!list.length) return '';
       // 🌟(13s)5列×2段で全部同じ大きさ。PC(表の欄)は少し小さめ
       return `<div class="site-grid${PC_SITE_GRID ? ' small' : ''}">` + list.map(x =>
-        `<a class="site-btn" href="${escapeHtml(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="--sc:${SITE_COLOR[x.site] || '#4a5568'};">${escapeHtml(SITE_SHORT[x.site] || x.site)}</a>`
+        `<a class="site-btn" href="${escapeHtml(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation();">${escapeHtml(SITE_SHORT[x.site] || x.site)}</a>`
       ).join('') + `</div>`;
     }
     function openPurchaseEditModal(id) {
