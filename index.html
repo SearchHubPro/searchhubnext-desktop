@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13z">
+  <meta name="sh-build" content="2026-12-13z2">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -931,14 +931,14 @@
         /* 💡 見出しを常に一番上でピタッと固定する魔法 */
         #ledgerTable th {
           position: sticky;
-          top: 0;
+          top: var(--hdrH, 62px); /* 🌟(13z2)画面全体でスクロール。上の帯の真下に止める */
           background: #edf2f7;
           z-index: 10;
           /* 下に隙間ができないように影で線を引く */
           box-shadow: 0 2px 0 0 #cbd5e0;
         }
       </style>
-      <div style="overflow: auto; max-height: 65vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div data-pagescroll="1" style="overflow: visible; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table id="ledgerTable" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; text-align: left; white-space: nowrap; min-width: 950px;">
           <thead>
             <tr>
@@ -1243,13 +1243,13 @@
         }
         #researcherTable th {
           position: sticky;
-          top: 0;
+          top: var(--hdrH, 62px); /* 🌟(13z2)画面全体でスクロール。上の帯の真下に止める */
           background: #edf2f7;
           z-index: 10;
           box-shadow: 0 2px 0 0 #cbd5e0;
         }
       </style>
-      <div style="overflow: auto; max-height: 65vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div data-pagescroll="1" style="overflow: visible; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table id="researcherTable" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; text-align: left; white-space: nowrap; min-width: 950px;">
           <thead>
             <tr>
@@ -1300,13 +1300,13 @@
         }
         #priceTable th {
           position: sticky;
-          top: 0;
+          top: var(--hdrH, 62px); /* 🌟(13z2)画面全体でスクロール。上の帯の真下に止める */
           background: #edf2f7;
           z-index: 10;
           box-shadow: 0 2px 0 0 #cbd5e0;
         }
       </style>
-      <div style="overflow: auto; max-height: 65vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div data-pagescroll="1" style="overflow: visible; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table id="priceTable" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; text-align: left; white-space: nowrap; min-width: 950px;">
           <thead>
             <tr>
@@ -1345,10 +1345,10 @@
       </div>
       <div id="monthly-purchase-summary" style="margin-bottom:16px;"></div>
       <input type="text" id="monthly-purchase-search-kw" class="search-bar-only" placeholder="ASIN・商品名・注文番号で検索..." oninput="monthlyCurrentPage=1; renderMonthlyList();">
-      <div style="overflow: auto; max-height: 60vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div data-pagescroll="1" style="overflow: visible; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; text-align: left; white-space: nowrap; min-width: 800px;">
           <thead>
-            <tr style="background: #edf2f7; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 0 0 #cbd5e0;">
+            <tr style="background: #edf2f7; position: sticky; top: var(--hdrH, 62px); z-index: 10; box-shadow: 0 2px 0 0 #cbd5e0;">
               <th style="padding: 10px 12px; width: 60px; text-align:center;">日付</th>
               <th style="padding: 10px 12px; width: 100px;">ASIN</th>
               <th style="padding: 10px 12px;">商品名</th>
@@ -1382,10 +1382,10 @@
       </div>
       <div id="monthly-sales-summary" style="margin-bottom:16px;"></div>
       <input type="text" id="monthly-sales-search-kw" class="search-bar-only" placeholder="ASIN・商品名・注文番号で検索..." oninput="monthlyCurrentPage=1; renderMonthlyList();">
-      <div style="overflow: auto; max-height: 60vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div data-pagescroll="1" style="overflow: visible; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; text-align: left; white-space: nowrap; min-width: 900px;">
           <thead>
-            <tr style="background: #edf2f7; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 0 0 #cbd5e0;">
+            <tr style="background: #edf2f7; position: sticky; top: var(--hdrH, 62px); z-index: 10; box-shadow: 0 2px 0 0 #cbd5e0;">
               <th style="padding: 10px 12px; width: 60px; text-align:center;">日付</th>
               <th style="padding: 10px 12px; width: 100px;">ASIN</th>
               <th style="padding: 10px 12px;">商品名 / 注文番号</th>
@@ -1434,10 +1434,10 @@
       </div>
       <!-- 🌟 年で絞っていることを必ず画面に出す。黙って切らない。 -->
       <div id="expense-year-note" style="display:none; font-size:11px; color:#718096; margin:0 0 14px 4px; line-height:1.7;"></div>
-      <div style="overflow: auto; max-height: 70vh; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div data-pagescroll="1" style="overflow: visible; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <table id="expenseTable" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; text-align: left; white-space: nowrap;">
           <thead>
-            <tr style="background: #edf2f7; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 0 0 #cbd5e0;">
+            <tr style="background: #edf2f7; position: sticky; top: var(--hdrH, 62px); z-index: 10; box-shadow: 0 2px 0 0 #cbd5e0;">
               <th style="padding: 12px 8px; width: 40px; text-align: center;">操作</th>
               <th style="padding: 12px 16px; width: 100px;">発生月</th>
               <th style="padding: 12px 16px; width: 120px;">日付</th>
