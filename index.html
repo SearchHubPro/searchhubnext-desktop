@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13z8">
+  <meta name="sh-build" content="2026-12-13z9">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -404,10 +404,11 @@
     }
     .metric-item > span { white-space: nowrap; }
     /* 🌟(13z8)スナイパー・ウォッチャーのカード: 左に中身、右にグラフ。狭い時は下に積む */
-    .pl-split { display: flex; gap: 16px; align-items: flex-start; }
-    .pl-split > .pl-left { flex: 1 1 auto; min-width: 0; }
-    .pl-split > .sniper-graph { flex: 0 0 440px; max-width: 45%; }
-    .pl-split > .sniper-graph img { width: 100% !important; max-width: none !important; display: block; }
+    /* 🌟(13z9)グラフはカード1件の枠いっぱい(右側の空き全部・上から下まで) */
+    .pl-split { display: flex; gap: 16px; align-items: stretch; }
+    .pl-split > .pl-left { flex: 1 1 560px; min-width: 520px; }
+    .pl-split > .sniper-graph { flex: 1 1 560px; min-width: 0; display: flex; align-items: center; justify-content: center; }
+    .pl-split > .sniper-graph img { width: 100% !important; height: 100% !important; max-width: none !important; object-fit: contain; display: block; }
     @media (max-width: 1100px) { .pl-split { display: block; } .pl-split > .sniper-graph { max-width: 500px; margin-top: 8px; } }
     .pc-dashboard-top-wrapper { display: none; }
     @media (min-width: 768px) {
@@ -8274,24 +8275,24 @@ async function syncPatrolData() {
         targets.push(el);
       });
       for (const el of targets) {
-        const asin = el.getAttribute('data-asin');
+        const asin = el.getAttribute('data-asin'); // 🌟(13z9)カードの右に出すのは大きい画像(小さい画像とは別に覚える)
         if (!asin) continue;
-        if (graphImageCache[asin]) {
-          if (!el.querySelector('img')) el.innerHTML = '<img src="' + graphImageCache[asin] + '" style="' + GRAPH_IMG_STYLE + '">';
+        if (graphImageCache[asin + "|L"]) {
+          if (!el.querySelector('img')) el.innerHTML = '<img src="' + graphImageCache[asin + "|L"] + '" style="' + GRAPH_IMG_STYLE + '">';
           continue;
         }
         if (sniperGraphPending[asin]) continue;
         sniperGraphPending[asin] = true;
         el.innerHTML = '<div style="font-size:11px; color:#718096; padding:6px 0;">グラフを読み込み中…</div>';
         try {
-          const res = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'keepaGraph', asin: asin }) });
+          const res = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'keepaGraph', asin: asin, big: true }) });
           const json = await res.json();
-          if (json.success && json.dataUrl) graphImageCache[asin] = json.dataUrl;
+          if (json.success && json.dataUrl) graphImageCache[asin + "|L"] = json.dataUrl;
           // 同じASINのカードが複数あれば全部に入れる
           document.querySelectorAll('#view-' + k + ' .sniper-graph').forEach(x => {
             if (x.getAttribute('data-asin') !== asin) return;
-            x.innerHTML = graphImageCache[asin]
-              ? '<img src="' + graphImageCache[asin] + '" style="' + GRAPH_IMG_STYLE + '">'
+            x.innerHTML = graphImageCache[asin + "|L"]
+              ? '<img src="' + graphImageCache[asin + "|L"] + '" style="' + GRAPH_IMG_STYLE + '">'
               : '<div style="font-size:11px; color:#c53030; padding:6px 0;">' + escapeHtml(json.message || 'グラフを取得できませんでした') + '</div>';
           });
         } catch (e) {
