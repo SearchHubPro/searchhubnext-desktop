@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13z2">
+  <meta name="sh-build" content="2026-12-13z3">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -2556,6 +2556,29 @@
       });
     }
     window.addEventListener('resize', () => fitListBoxes());
+    // =========================================================
+    // 🌟(13z3)【ブラウザの戻る・進む・再読み込み】画面を切り替えるたびにブラウザの履歴に残す。
+    //   アドレスの最後が #ledger のようになり、←→で画面を行き来でき、再読み込みしてもその画面で開き直す。
+    // =========================================================
+    window.__shFromPop = false;
+    function shHistorySync(viewId, isBack) {
+      if (window.__shFromPop) return; // ←→で来た時は履歴を足さない
+      const base = location.pathname + location.search;
+      const url = viewId === 'view-home' ? base : base + '#' + viewId.replace(/^view-/, '');
+      try {
+        if (history.state && history.state.shView === viewId) return;
+        if (isBack) history.replaceState({ shView: viewId }, '', url);
+        else history.pushState({ shView: viewId }, '', url);
+      } catch (e) {}
+    }
+    window.addEventListener('popstate', (ev) => {
+      const fromHash = location.hash ? 'view-' + decodeURIComponent(location.hash.slice(1)) : 'view-home';
+      let v = (ev.state && ev.state.shView) || fromHash;
+      if (!document.getElementById(v) || !document.getElementById(v).classList.contains('view')) v = 'view-home';
+      if (viewHistoryStack.length && viewHistoryStack[viewHistoryStack.length - 1] === v) viewHistoryStack.pop();
+      window.__shFromPop = true;
+      try { openView(v, true); } finally { window.__shFromPop = false; }
+    });
     function openView(viewId, isBack = false) {
       setTimeout(fitListBoxes, 80); setTimeout(fitListBoxes, 600);
       // 🌟(13q)価格改定を普通に開いた時は「カート取られのみ」をオフ。ホームのお知らせから開いた時だけオン
@@ -2568,6 +2591,7 @@
       
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
+      shHistorySync(viewId, isBack); // 🌟(13z3)ブラウザの履歴に残す(戻る・進む・再読み込みに対応)
       if (viewId === 'view-sniper' && typeof loadSniperGraphs === 'function') setTimeout(loadSniperGraphs, 0);
       currentActiveView = viewId;
       
@@ -2764,6 +2788,13 @@
       }, 500); // 👈 ここを 500（0.5秒）にするのが最強のバランスや！
     }
     document.addEventListener("DOMContentLoaded", function() {
+      // 🌟(13z3)再読み込みした時は、アドレスの #○○ の画面で開き直す(戻るとホーム)
+      try {
+        const startV = location.hash ? 'view-' + decodeURIComponent(location.hash.slice(1)) : '';
+        history.replaceState({ shView: 'view-home' }, '', location.pathname + location.search);
+        const el = startV && document.getElementById(startV);
+        if (el && el.classList.contains('view') && startV !== 'view-home') setTimeout(() => openView(startV), 400);
+      } catch (e) {}
       try { globalViewedLinks = JSON.parse(AppStorage.get("sh_viewed_links", "[]")); } catch(e) { globalViewedLinks = []; }
       setupSwipe();
       fetchConditionList();
@@ -6496,6 +6527,8 @@ async function syncPatrolData() {
       btn.disabled = false;
     }
     function goBackScreen() {
+      // 🌟(13z3)履歴を残した画面なら、ブラウザの「戻る」と同じ動きにする(popstateで1つ前の画面を開く)
+      if (history.state && history.state.shView && history.state.shView !== 'view-home') { history.back(); return; }
       if (viewHistoryStack.length > 0) {
         const prevView = viewHistoryStack.pop();
         openView(prevView, true);
