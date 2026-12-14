@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15c">
+  <meta name="sh-build" content="2026-12-15d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -49,6 +49,7 @@
       color: #333; 
       padding-bottom: env(safe-area-inset-bottom); 
       min-height: 100vh;
+      box-sizing: border-box; /* 🌟(15d)余白も含めて画面の高さぴったりに(中身が短い画面が少しずれて止まっていた) */
     }
     
     .header-wrapper { position: sticky; top: 0; z-index: 100; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
@@ -141,7 +142,7 @@
     body.show-ai-out .ai-out-toggle { background:#718096; color:#fff; }
     @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
     
-    .content { padding: 16px 12px 12px 12px; min-height: 80vh; transform: translate3d(0,0,0); }   
+    .content { padding: 16px 12px 12px 12px; transform: translate3d(0,0,0); }   
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     
