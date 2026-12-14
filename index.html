@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14h">
+  <meta name="sh-build" content="2026-12-14k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -601,6 +601,7 @@
   </div> 
   <div id="view-manager-menu" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'mg')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 このメニューの使い方を見る</button><div id="shGuide_mg" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       <div class="dashboard-grid">
         <button class="dash-btn" onclick="openView('view-ledger')"><i class="fas fa-book" style="color:#2b6cb0;"></i>販売管理</button>
         <!-- 🌟(13w)価格改定はホームのAmazonリサーチの右へ移したので、マネージャーのメニューからは外した -->
@@ -609,14 +610,14 @@
         <button class="dash-btn" onclick="openView('view-bulk-register')"><i class="fas fa-upload" style="color:#d69e2e;"></i>一括商品登録</button>
         
                 <button class="dash-btn" onclick="openView('view-expense'); loadExpenseListData();"><i class="fas fa-file-invoice-dollar" style="color:#e53e3e;"></i>経費一覧</button>
-<button class="dash-btn" onclick="openView('view-manager-settings'); loadInfoSettingsView();"><i class="fas fa-table" style="color:#4a5568;"></i>情報設定</button>
+        <!-- 🌟(14i)情報設定は⚙️設定の「📒 帳簿」から開く -->
       </div>
     </div>
   </div>
   <div id="view-job-logs" class="view">
     <div class="content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div style="font-size:12px; color:#718096;">直近100件の実行ログです。</div>
+        <div style="font-size:12px; color:#718096;">直近100件の実行ログです。 <button onclick="openView('view-progress'); loadPatrolProgress();" style="background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:4px 10px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer; margin-left:4px;">📈 進捗を見る</button></div>
         <div style="display:flex; gap:6px;">
           <button id="jobLogSoldBtn" onclick="window.JOBLOG_SOLD_ONLY = !window.JOBLOG_SOLD_ONLY; loadJobLogs();" style="background:#edf2f7; color:#4a5568; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">🛒 売れた通知だけ</button>
           <button onclick="loadJobLogs()" style="background:#edf2f7; color:#4a5568; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;"><i class="fas fa-sync-alt"></i> 更新</button>
@@ -643,6 +644,7 @@
   </div>
   <div id="view-researcher-menu" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'rc')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 このメニューの使い方を見る</button><div id="shGuide_rc" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       
       <div class="dashboard-grid">
         <button class="dash-btn" onclick="openView('view-researcher'); loadResearcherData();"><i class="fas fa-search" style="color:#a855f7;"></i>リサーチリスト<span class="dash-dot" id="dash-dot-researcher-inner"></span></button>
@@ -651,7 +653,7 @@
         <button class="dash-btn" onclick="openView('view-seller-pending'); loadSellerCandidates('pending');"><i class="fas fa-hourglass-half" style="color:#d69e2e;"></i>セラー一時保管所</button>
         <button class="dash-btn" onclick="openView('view-seller-approved'); loadSellerCandidates('approved');"><i class="fas fa-check-circle" style="color:#38a169;"></i>セラーリスト</button>
         <button class="dash-btn" onclick="openView('view-category-search'); loadSellerGroupProgress();"><i class="fas fa-layer-group" style="color:#3182ce;"></i>セラーグループ進捗</button>
-        <button class="dash-btn" onclick="openView('view-researcher-settings'); switchResearcherSettingTab('general', true);"><i class="fas fa-sliders-h" style="color:#4a5568;"></i>リサーチャー設定</button>
+        <!-- 🌟(14i)リサーチャー設定は⚙️設定の「🔍 リサーチ」から開く -->
       </div>
     </div>
   </div>
@@ -675,125 +677,89 @@
   </div>
   <div id="view-researcher-settings" class="view">
     <div class="content">
-      <div style="display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;">
-        <button id="rtab-btn-general" onclick="switchResearcherSettingTab('general')" style="flex:1; min-width:70px; padding:10px 4px; border:none; border-radius:8px; background:#1a365d; color:white; font-weight:bold; font-size:11px; cursor:pointer;">⚙️ 各種設定</button>
-        <button id="rtab-btn-batch" onclick="switchResearcherSettingTab('batch')" style="flex:1; min-width:70px; padding:10px 4px; border:none; border-radius:8px; background:#edf2f7; color:#4a5568; font-weight:bold; font-size:11px; cursor:pointer;">🔢 バッチ設定</button>
-        <button id="rtab-btn-rank" onclick="switchResearcherSettingTab('rank')" style="flex:1; min-width:70px; padding:10px 4px; border:none; border-radius:8px; background:#edf2f7; color:#4a5568; font-weight:bold; font-size:11px; cursor:pointer;">🏆 ランク選別</button>
-        <button id="rtab-btn-seller" onclick="switchResearcherSettingTab('seller')" style="flex:1; min-width:70px; padding:10px 4px; border:none; border-radius:8px; background:#edf2f7; color:#4a5568; font-weight:bold; font-size:11px; cursor:pointer;">👤 セラー抽出</button>
+      <button type="button" onclick="shGuideToggle(this, 'rs')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 この画面の説明を見る</button><div id="shGuide_rs" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
+      <!-- 🌟(14i)よく使う設定だけ表に出し、ほとんど触らない数字は「詳しい設定」にたたんだ(id・保存の仕組みは今まで通り) -->
+      <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:12px;">
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">💰 目標利益率 (%)</label>
+        <input type="number" id="rs-profitMargin" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">💴 仕入値の出し方</label>
+        <select id="rs-watcherMode" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+          <option value="A">90日平均から出す</option>
+          <option value="B">buybox平均から出す(実際に売れた値段)</option>
+          <option value="C">鉄板値から出す(一番かたい・件数は減る)</option>
+        </select>
+        <details style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;"><summary style="cursor:pointer;">説明を見る</summary>
+          ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>buybox平均</b>はカートを取った中古の90日平均で、取れない商品は最安値から出します(最安値が90日平均より高い時は90日平均)。<b>鉄板値</b>は相場から一瞬だけ落ちてすぐ戻る値段で、出したらすぐ買われる値段です。取れない商品はbuybox平均の流れに落とします。
+        </details>
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🚫 探さない言葉<span style="font-weight:normal; color:#718096;">(スペース区切り)</span></label>
+        <textarea id="rs-excludeWords" rows="2" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-size:12px; margin-bottom:12px;" placeholder="例: ジャンク 部品取り"></textarea>
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🚫 探さないブランド<span style="font-weight:normal; color:#718096;">(1行に1つ)</span></label>
+        <textarea id="rs-excludeBrands" rows="2" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-size:12px; margin-bottom:12px;"></textarea>
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📉 値下がりが続いている商品</label>
+        <select id="rs-dropPriceDown" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+          <option value="1">外す(おすすめ)</option>
+          <option value="0">外さない</option>
+        </select>
+        <div style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;">30日・90日・180日平均がこの順に下がり続けている商品と、安い出品が売り切れて高い1件だけ残っている商品を、自動リサーチから外します。</div>
+        <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🎯 探すカテゴリー</label>
+        <div id="rs-category-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11px;"></div>
       </div>
-      <div id="rpanel-general" class="rsetting-panel" style="display:block;">
-        <div style="background:#f7fafc; border-radius:12px; padding:16px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">💰 目標利益率 (%)</label>
-          <input type="number" id="rs-profitMargin" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">💴 仕入値基準設定</label>
-          <select id="rs-watcherMode" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:4px;">
-            <option value="A">【A】90日平均から仕入値を出す</option>
-            <option value="B">【B】buybox平均から仕入値を出す</option>
-            <option value="C">【C】鉄板値から仕入値を出す</option>
-          </select>
-          <div style="font-size:11px; color:#718096; margin-bottom:12px; line-height:1.6;">
-            ウォッチャー・スナイパー両方の検索URLで使う仕入れ値の基準です。<br>
-            <b>【B】はカートを取った中古の90日平均（buybox平均）</b>から出します。実際に売れている値段なので、誰かの言い値に引っ張られません。<br>
-            buybox平均が取れない商品（カートを取れる中古が90日で1件も無かった等）だけ、これまでのBと同じく<b>最安値</b>から出します。ただし最安値が90日平均より高いときは90日平均に戻します。<br>
-            <b>【C】は鉄板値</b>から出します。よこよこの相場から一瞬だけ落ちて、すぐ元に戻る値段のことで、出したらすぐ買われる値段です。一番堅い代わりに拾ってくる件数は減ります。鉄板値が取れない商品はBの流れに落とします。
-          </div>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🚫 除外ワード(URL末尾用)<span style="font-weight:normal; color:#718096;"> … 言葉だけをスペース区切りで(頭の「-」は不要)</span></label>
-          <textarea id="rs-excludeWords" rows="2" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:12px; margin-bottom:12px;"></textarea>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🚫 除外ブランド(改行区切り)</label>
-          <textarea id="rs-excludeBrands" rows="2" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:12px; margin-bottom:12px;"></textarea>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🔁 連続実行URL数</label>
+      <!-- 🌟【殿堂入り】何度も仕入れている商品を、仕入れリストの期限切れで消さずに残す -->
+      <div id="rs-hof-box" style="display:none; background:#fffbea; border:1px solid #f6e05e; border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+        <label style="font-size:12px; font-weight:bold; display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer;"><input type="checkbox" id="rs-hofEnabled"> 👑 殿堂入り(何度も仕入れる商品を残す)</label>
+        <div style="display:flex; gap:8px; margin-bottom:6px;">
+          <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">リストに入ってから(か月)</div><input type="number" id="rs-hofMonths" min="1" max="60" placeholder="12" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
+          <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">または仕入れ回数(回以上)</div><input type="number" id="rs-hofBuys" min="1" max="100" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
+        </div>
+        <div style="font-size:11px; color:#718096; line-height:1.6;">どちらかを満たした商品は殿堂入りして👑が付き、期限切れで消えなくなります(最後に仕入れてから12か月で消えます)。在庫データ更新のときに判定します。※出品の規制がかかった商品は、殿堂入りでも消えます。</div>
+      </div>
+      <details style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:12px;">
+        <summary style="cursor:pointer; font-size:13px; font-weight:bold; color:#4a5568;">⚙️ 詳しい設定(ふだんは初期値のままでOK)</summary>
+        <div style="margin-top:12px;">
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">👥 出品者が多い商品を外す(中古の出品者が◯人以上)</label>
+          <input type="number" id="rs-dropSaturated" placeholder="20" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+          <div style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;">0にすると外しません。</div>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">✅ ヤフオクの落札実績(◯件以上で合格)</label>
+          <input type="number" id="rs-minRecordCount" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🔁 1回に回すセラーURLの数</label>
           <input type="number" id="rs-maxUrls" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">✅ ヤフオク合格ライン(件数以上)</label>
-          <input type="number" id="rs-minRecordCount" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:16px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📉 下落商品削除(0=しない / 1=する)</label>
-          <input type="number" id="rs-dropPriceDown" placeholder="1" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:4px;">
-          <div style="font-size:11px; color:#718096; margin-bottom:12px; line-height:1.6;">
-            値下がりが続いている商品を、自動リサーチの対象から外します。<b>0にすると働きません。1以上ならすべて同じ動き</b>で、数字の大きさは関係ありません。<br>
-            中古の30日平均・90日平均・180日平均がこの順に下がっていて、今の中古最安もまだ下にある商品（＝下降トレンドの継続中）と、安い出品が売り切れて高い1件だけが残っている商品（＝品薄で跳ね）を落とします。<br>
-            下げ止まって戻してきている商品、中古がめったに出ない商品、判定できない商品は落としません。
-          </div>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">👥 飽和商品削除(中古の出品者が◯人以上)</label>
-          <input type="number" id="rs-dropSaturated" placeholder="20" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:4px;">
-          <div style="font-size:11px; color:#718096; margin-bottom:16px; line-height:1.6;">
-            中古の出品者がこの人数以上の商品を、自動リサーチの対象から外します。0にすると働きません。
-          </div>
-          <!-- 🌟【殿堂入り】何度も仕入れている商品を、仕入れリストの期限切れで消さずに残す -->
-          <div id="rs-hof-box" style="display:none; background:#fffbea; border:1px solid #f6e05e; border-radius:8px; padding:10px 12px; margin-bottom:16px;">
-            <label style="font-size:12px; font-weight:bold; display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer;"><input type="checkbox" id="rs-hofEnabled"> 👑 殿堂入り(仕入れリスト)</label>
-            <div style="display:flex; gap:8px; margin-bottom:6px;">
-              <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">リストに入ってから(か月)</div><input type="number" id="rs-hofMonths" min="1" max="60" placeholder="12" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
-              <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">または仕入れ回数(回以上)</div><input type="number" id="rs-hofBuys" min="1" max="100" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
-            </div>
-            <div style="font-size:11px; color:#718096; line-height:1.6;">
-              どちらかを満たした商品は殿堂入りして、仕入れリストの商品名に👑が付きます。殿堂入りの商品は、精査日が<b>最後に仕入れた日から12か月後</b>になり、仕入れて登録するたびに伸びます。12か月仕入れなければ消えます。判定は、実行予約の「🗑️ 期限切れチェック」が動くときに一緒にやります(オフの間は判定しませんが、何も消えません)。
-            </div>
-          </div>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:6px;">🎯 ターゲットカテゴリー(チェックしたものを抽出)</label>
-          <div id="rs-category-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11px;"></div>
-        </div>
-      </div>
-      <div id="rpanel-batch" class="rsetting-panel" style="display:none;">
-        <div style="background:#f7fafc; border-radius:12px; padding:16px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">一度に取得する件数 (BATCH_SIZE)</label>
-          <input type="number" id="rs-batchSize" min="1" max="100" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
-        </div>
-      </div>
-      <div id="rpanel-rank" class="rsetting-panel" style="display:none;">
-        <div style="background:#f7fafc; border-radius:12px; padding:16px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">通常販売金額(下限〜上限)</label>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">🔢 Keepaに1回で聞く件数</label>
+          <input type="number" id="rs-batchSize" min="1" max="100" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">💴 探す商品の値段(下限〜上限)</label>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="number" id="rs-priceMin" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
-            <input type="number" id="rs-priceMax" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+            <input type="number" id="rs-priceMin" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+            <input type="number" id="rs-priceMax" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
           </div>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">FBA料金の上限(円)</label>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📦 FBA手数料の上限(円)</label>
           <input type="number" id="rs-fbaFeeDefault" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:6px;">残すランク</label>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:6px;">🏆 残すランク</label>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="SSR"> SSR</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="SR"> SR</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="S"> S</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="A"> A</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="B"> B</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="C"> C</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="D"> D</label>
-            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="E"> E</label>
+            <label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="SSR"> SSR</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="SR"> SR</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="S"> S</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="A"> A</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="B"> B</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="C"> C</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="D"> D</label><label style="font-size:12px;"><input type="checkbox" class="rs-keepRank" value="E"> E</label>
           </div>
-          <label style="display:flex; align-items:center; gap:6px; margin-top:12px; padding:10px 12px; background:#faf5ff; border:1px solid #e9d8fd; border-radius:8px; font-size:12px; font-weight:bold; color:#553c9a; cursor:pointer;">
-            <input type="checkbox" id="rs-keepRare">
-            <span>「+」が付いた商品は、対象外のランクでも残す</span>
+          <label style="display:flex; align-items:center; gap:6px; margin:10px 0 12px; font-size:12px; font-weight:bold; color:#553c9a; cursor:pointer;">
+            <input type="checkbox" id="rs-keepRare"><span>「+」が付いた商品(中古がめったに出ない商品)は、ランクが低くても残す</span>
           </label>
-          <div style="font-size:11px; color:#718096; line-height:1.7; margin-top:6px;">
-            「+」は、SRの形はできているのに直近30日だけ動きが無い商品に付きます。
-            中古がほとんど出回らない商品は売れた回数も出品者数も伸びないため、
-            需要があってもランクが低く出ます。取りこぼしたくない場合に入れてください。
-            除外ブランド・FBA料金・販売金額のふるいは、これまでどおりかかります。
-            ヤフオクの落札実績の確認も、これまでどおり通ります。
-          </div>
-        </div>
-      </div>
-      <div id="rpanel-seller" class="rsetting-panel" style="display:none;">
-        <div style="background:#f7fafc; border-radius:12px; padding:16px;">
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">評価数(下限〜上限)</label>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">👤 拾うセラーの評価数(下限〜上限)</label>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="number" id="rs-minReview" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
-            <input type="number" id="rs-maxReview" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+            <input type="number" id="rs-minReview" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+            <input type="number" id="rs-maxReview" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
           </div>
-          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">在庫数(下限〜上限)</label>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">👤 拾うセラーの在庫数(下限〜上限)</label>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="number" id="rs-minStock" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
-            <input type="number" id="rs-maxStock" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+            <input type="number" id="rs-minStock" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
+            <input type="number" id="rs-maxStock" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
           </div>
           <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:bold;">
-            <input type="checkbox" id="rs-sellerAutoApprove">
-            条件に合うセラーを一時保管所を通さず自動でセラーリストに入れる
+            <input type="checkbox" id="rs-sellerAutoApprove"> 条件に合うセラーは一時保管所を通さず、自動でセラーリストに入れる
           </label>
         </div>
-      </div>
-      <button onclick="saveResearcherSettings()" style="width:100%; padding:14px; border:none; border-radius:8px; background:#1a365d; color:#fff; font-weight:bold; font-size:14px; cursor:pointer; margin-top:16px;">この内容で保存</button>
+      </details>
+      <button onclick="saveResearcherSettings()" style="width:100%; padding:14px; border:none; border-radius:8px; background:#1a365d; color:#fff; font-weight:bold; font-size:14px; cursor:pointer;">この内容で保存</button>
     </div>
   </div>
   <div id="view-manager-settings" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'lg')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 この画面の説明を見る</button><div id="shGuide_lg" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       <div id="panel-setting-info" class="setting-panel" style="display:block;">
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
           <label style="font-size:12px; font-weight:bold; color:#4a5568; display:block; margin-bottom:6px;">仕入先リスト（1行に1つ）</label>
@@ -816,6 +782,12 @@
           <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">価格改定で、自己発送の商品はFBA手数料の代わりにこの金額を引いて手残り利益を出します。空欄なら引かずに「別途送料」と出します。販売管理には、売れて送った時の実際の送料が入ります。</div>
         </div>
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
+          <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:10px;">💳 カード支払い設定（最大5枠）</div>
+          <div id="info-cards-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+        <details style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
+          <summary style="cursor:pointer; font-size:13px; font-weight:bold; color:#4a5568;">⚙️ 詳しい設定(ふだんは初期値のままでOK)</summary>
+        <div style="margin-top:12px;">
           <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:6px;">🪙 低トークンモード</div>
           <select id="info-low-token-scope" style="width:100%; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; background:#fff;">
             <option value="off">使わない（どちらも普通に取りにいく）</option>
@@ -829,10 +801,7 @@
             <span style="color:#975a16;">Keepaの29€プランは1時間に60トークンまでです。3のままだと1時間に20商品で打ち止めになります。</span>
           </div>
         </div>
-        <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
-          <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:10px;">💳 カード支払い設定（最大5枠）</div>
-          <div id="info-cards-container" style="display:flex; flex-direction:column; gap:12px;"></div>
-        </div>
+        </details>
         <button onclick="saveInfoSettingsView()" style="width:100%; padding:14px; border:none; border-radius:8px; background:#1a365d; color:#fff; font-weight:bold; font-size:14px; cursor:pointer;">この内容で保存</button>
       </div>
     </div>
@@ -1628,12 +1597,20 @@
   <div id="configModal" class="modal">
     <div class="modal-content">
       <h3 style="margin-bottom:12px;">⚙️ 設定</h3>
-      <!-- 🌟(2026-12-13)設定のタブ。実行予約・進捗・実行ログはホームからここへ移した(押すと今までの画面を開く) -->
+      <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#276749; line-height:1.8;">
+        <b>🔰 はじめての方へ</b>(この順に設定すると迷いません)<br>
+        <span style="white-space:nowrap;">① 下のキーを入れて「設定を保存」</span> →
+        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">② 🔍 リサーチ</a> →
+        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">③ 📒 帳簿</a> →
+        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">④ ⏰ 予約</a>
+      </div>
+      <!-- 🌟(14i)設定の入口はここ1つ。リサーチャー設定・情報設定もここから開く。進捗は実行ログの画面から -->
       <div style="display:flex; gap:4px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
         <button type="button" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid #1a365d; background:transparent; font-size:12px; font-weight:bold; color:#1a365d; cursor:pointer;">⚙️ 基本</button>
-        <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">⏰ 実行予約</button>
-        <button type="button" onclick="closeConfig(); openView('view-progress'); loadPatrolProgress();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📈 進捗</button>
-        <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📋 実行ログ</button>
+        <button type="button" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true);" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">🔍 リサーチ</button>
+        <button type="button" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📒 帳簿</button>
+        <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">⏰ 予約</button>
+        <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📋 ログ</button>
         <!-- 🌟(AI精査)NEXT・極の人と本人だけ出す -->
         <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">🤖 AI精査</button>
       </div>
@@ -2829,8 +2806,8 @@
         //   ここに無い画面へ移ると、上の帯が【前の画面の名前のまま】残っていた。
         else if(viewId === 'view-seller-pending') titleEl.innerText = 'セラー一時保管所';
         else if(viewId === 'view-seller-approved') titleEl.innerText = 'セラーリスト';
-        else if(viewId === 'view-manager-settings') titleEl.innerText = '情報設定';
-        else if(viewId === 'view-researcher-settings') titleEl.innerText = 'リサーチャー設定';
+        else if(viewId === 'view-manager-settings') titleEl.innerText = '帳簿の設定';
+        else if(viewId === 'view-researcher-settings') titleEl.innerText = 'リサーチの設定';
         // 🌟 どれにも当てはまらない画面でも、前の名前が残らないようにする受け皿
         else titleEl.innerText = 'SearchHub NEXT';
       }
@@ -8910,6 +8887,11 @@ async function syncPatrolData() {
     function closeAllSchedulesModal() {
       document.getElementById("allSchedulesModal").style.display = "none";
     }
+    // 🌟(15a)本人だけの予約「🌱 ASIN集め」(加入者には出さない。サーバー側でも本人以外は動かない)
+    const OWNER_SCHEDULE_TASKS = [
+      { key: "asin_finder-1", task_type: "asin_finder", slot_no: 1, label: "🌱 ASIN集め(Keepaから新しい商品)", defaultHour: 12, defaultEnabled: false },
+    ];
+    function schedTasks() { return window.__shIsOwner ? ALL_SCHEDULE_TASKS.concat(OWNER_SCHEDULE_TASKS) : ALL_SCHEDULE_TASKS; }
     function renderAllSchedulesList(savedMap) {
       savedMap = savedMap || {};
       const container = document.getElementById("allSchedulesList");
@@ -8918,7 +8900,7 @@ async function syncPatrolData() {
         "watcher_patrol-1": "SearchHub Watcher",
         "manager_price_revision-1": "SearchHub Manager",
       };
-      container.innerHTML = ALL_SCHEDULE_TASKS.map((t) => {
+      container.innerHTML = schedTasks().map((t) => {
         const saved = savedMap[t.key] || {};
         const hour = saved.hour !== undefined ? saved.hour : t.defaultHour;
         const enabled = saved.enabled !== undefined ? saved.enabled === true : !!t.defaultEnabled;
@@ -8946,7 +8928,11 @@ async function syncPatrolData() {
       const settingsUrl = getSettingsApiUrl();
       if (!apiKey || !settingsUrl) { alert("先に⚙️設定でライセンスキーを入力してください！"); return; }
       try {
-        const res = await fetchWithAuth(settingsUrl + "/schedules", { method: "GET" });
+        const [res, sres] = await Promise.all([
+          fetchWithAuth(settingsUrl + "/schedules", { method: "GET" }),
+          fetchWithAuth(settingsUrl, { method: "GET" }).catch(() => null),
+        ]);
+        try { const sj = sres ? await sres.json() : null; window.__shIsOwner = !!(sj && sj.success && sj.data && sj.data.ai_review === true); } catch (e) {}
         const result = await res.json();
         if (!result.success) return;
         const savedMap = {};
@@ -8965,7 +8951,7 @@ async function syncPatrolData() {
       const enabledInputs = document.querySelectorAll(".allsched-enabled");
       const enabledMap = {};
       enabledInputs.forEach((el) => { enabledMap[el.dataset.key] = el.checked; });
-      const schedules = ALL_SCHEDULE_TASKS.map((t) => {
+      const schedules = schedTasks().map((t) => {
         const hourEl = Array.from(hourInputs).find((el) => el.dataset.key === t.key);
         return {
           task_type: t.task_type,
@@ -9421,6 +9407,16 @@ async function syncPatrolData() {
             } catch (e) { alert("⚠️ 殿堂入りの設定を保存できませんでした(通信エラー)"); return; }
           }
           alert("✅ リサーチャー設定を保存しました！");
+          // 🌟(15a)最初の1回だけ、リサーチの設定の条件でKeepaから商品(ASIN)を集めてリサーチを始める。
+          //   2回目以降・もう商品がある人は、サーバー側で何もせずに返ってくる。
+          try {
+            const mgr = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
+            if (mgr) {
+              const sr = await fetchWithAuth(mgr, { method: "POST", body: JSON.stringify({ command: "keepaFinderSeed" }) });
+              const sj = await sr.json();
+              if (sj && sj.message && !sj.skipped) alert((sj.success ? "🌱 " : "⚠️ ") + sj.message);
+            }
+          } catch (e) {}
         } else {
           alert("保存に失敗しました: " + (result.message || "不明なエラー"));
         }
@@ -9433,6 +9429,7 @@ async function syncPatrolData() {
     // =========================================================
     const JOB_TYPE_LABELS = {
       research: "🔍 リサーチャー",
+      asin_finder: "🌱 ASIN集め",
       spapi_orders: "🛒 売れた通知",
       research_keepa: "🔍 Keepa取得",
       research_market_check: "🔍 ヤフオク巡回",
@@ -9864,6 +9861,63 @@ async function syncPatrolData() {
         if (typeof loadResearcherData === 'function') loadResearcherData();
       } catch (e) {}
     }, 60000);
+
+    // 🌟(14i)通知をもう許可している時は、大きなオレンジのボタンを小さな「やり直す」に変える
+    if (typeof openConfig === 'function') {
+      const _ocOrig = openConfig;
+      openConfig = async function () {
+        const r = await _ocOrig.apply(this, arguments);
+        try {
+          const b = document.getElementById('cfgPushBtn');
+          if (b && window.Notification && Notification.permission === 'granted') {
+            b.innerText = '🔔 通知は許可済み(届かない時はここでやり直す)';
+            b.style.background = '#edf2f7'; b.style.color = '#4a5568'; b.style.fontSize = '11px'; b.style.padding = '8px'; b.style.boxShadow = 'none';
+          }
+        } catch (e) {}
+        return r;
+      };
+    }
+
+    // =========================================================
+    // 🌟(14j)画面ごとの使い方ガイド(画像付き)。画像はダミーの値で撮ったもの(images/guide/)
+    // =========================================================
+    const SH_GUIDES = {
+      rs: [
+        ['rs1', '<b>目標利益率・仕入値の出し方</b>:目標利益率は、売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。仕入値の出し方は、その上限を何の値段から出すかで、迷ったら<b>buybox平均(実際に売れた値段)</b>がおすすめです。'],
+        ['rs2', '<b>探さない言葉・ブランド</b>:検索から外したい言葉をスペース区切りで入れます(例「-ジャンク -部品取り」)。ブランドは1行に1つ書くと、そのブランドの商品はリサーチの候補に出ません。'],
+        ['rs3', '<b>値下がりが続いている商品</b>:「外す」にすると、相場が下がり続けている商品を自動リサーチの候補に入れません。おすすめのままで大丈夫です。'],
+        ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。<br>🌱 <b>はじめて保存した時</b>は、ここのカテゴリーと「探す商品の値段」の条件で、Keepaから最初の商品を自動で集めてリサーチを始めます(CSVを作る必要はありません)。'],
+        ['rs5', '<b>殿堂入り</b>:何度も仕入れている商品を、仕入れリストに残し続けます。期間か仕入れ回数のどちらかを満たすと👑が付きます。出品の規制がかかった商品は、殿堂入りでも自動で消えます。'],
+        ['rs6', '<b>詳しい設定</b>:ふだんは初期値のままで大丈夫です。候補が多すぎる・少なすぎる時に「探す商品の値段」や「残すランク」を変える程度で十分です。'],
+      ],
+      lg: [
+        ['lg1', '<b>仕入先リスト</b>:1行に1つ書きます。商品を登録するときの「仕入先」の選択肢になります。'],
+        ['lg2', '<b>コンディション別の説明テンプレ</b>:販売管理でコンディションを選ぶと、ここの文が商品説明に自動で入ります。出品のたびに打たなくて済みます。'],
+        ['lg3', '<b>自己発送の送料目安</b>:自己発送の商品の利益を計算するときに、FBA手数料の代わりにこの送料を引きます(価格改定・Amazonリサーチ)。空欄なら「別途送料」と出します。'],
+        ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
+        ['lg5', '<b>低トークンモード</b>:Keepaの29€プランなど、トークンが少ない人向けです。ふだんは「使わない」のままで大丈夫です。'],
+      ],
+      mg: [
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。<br><b>②月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>③月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>④一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。'],
+      ],
+      rc: [
+        ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「🔒 規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。<br><b>⑤セラーグループ進捗</b>:セラーをどこまで回ったかの進み具合です。'],
+      ],
+    };
+    const SH_GUIDE_TAIL = { rs: '最後に一番下の「この内容で保存」を押してください。', lg: '最後に一番下の保存ボタンを押してください。' };
+    function shGuideToggle(btn, key) {
+      const box = document.getElementById('shGuide_' + key); if (!box) return;
+      if (!box.dataset.built) {
+        box.innerHTML = (SH_GUIDES[key] || []).map(([img, txt], i) => `<div style="${i ? 'border-top:1px solid #edf2f7; padding-top:10px; margin-top:10px;' : ''}">
+            <div style="font-size:12px; line-height:1.7; color:#2d3748;">${txt}</div>
+            <img src="images/guide/${img}.png" loading="lazy" alt="" style="width:100%; max-width:520px; display:block; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">
+          </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '');
+        box.dataset.built = '1';
+      }
+      const open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      btn.innerText = open ? '📘 説明を閉じる' : (key === 'mg' || key === 'rc' ? '📘 このメニューの使い方を見る' : '📘 この画面の説明を見る');
+    }
 </script>
   <style>
     .sh-toggle { position: relative; display: inline-block; width: 44px; height: 24px; margin: 0; flex-shrink: 0; }
