@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15f">
+  <meta name="sh-build" content="2026-12-15g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -461,7 +461,14 @@
     #view-home .summary-box .summary-value.highlight { color: #007A8A; }
     .dash-btn .dsub { font-size: 12px; color: #6B7280; font-weight: 400; line-height: 1.5; }
     #view-home .dash-badge { top: 12px; right: 12px; border: none; box-shadow: none; background: #B91C1C; min-width: 20px; height: 20px; line-height: 20px; padding: 0 6px; font-size: 11px; font-family: Inter, sans-serif; }
-    #view-home .dash-dot { background: #B91C1C !important; top: 14px !important; right: 14px !important; }
+    #view-home .dash-dot { background: #B91C1C !important; top: 14px !important; right: 14px !important; width: 8px !important; height: 8px !important; border: none !important; box-shadow: none !important; }
+    /* 概要の中の小さな箱(Keepaトークン・本日の仕入れ)の枠と色を外して、白い枠1つにまとめる */
+    #view-home .keepa-token-panel { background: transparent !important; border: none !important; border-right: 1px solid #F0F1F3 !important; border-radius: 0 !important; }
+    #view-home #keepa-token-val { color: #111827 !important; font-family: Inter, sans-serif; font-weight: 700 !important; }
+    #view-home .metrics-list { background: transparent !important; border: none !important; box-shadow: none !important; }
+    #view-home .metrics-list > div:first-child { color: #6B7280 !important; font-weight: 500 !important; border-bottom: none !important; }
+    #view-home .metric-item { border-bottom: none !important; color: #6B7280; }
+    #view-home .metric-value { font-family: Inter, -apple-system, sans-serif; font-feature-settings: "tnum"; color: #111827; font-size: 15px; }
   </style>
   <style>
     /* =========================================================
