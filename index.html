@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15d">
+  <meta name="sh-build" content="2026-12-15e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -48,7 +48,7 @@
       background-color: #ffffff;
       color: #333; 
       padding-bottom: env(safe-area-inset-bottom); 
-      min-height: 100vh;
+      /* 🌟(15e)最低の高さを付けない。iPhoneのホーム画面アプリは100vhが見えている高さより大きく、中身が短くても少し動いていた。背景の灰色はbodyの色が画面全体に広がるので要らない */
       box-sizing: border-box; /* 🌟(15d)余白も含めて画面の高さぴったりに(中身が短い画面が少しずれて止まっていた) */
     }
     
