@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15i">
+  <meta name="sh-build" content="2026-12-15j">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -1915,7 +1915,7 @@
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px;">
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">使用ポイント</label><input type="number" id="edit_usedPoints" min="0" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">値引き</label><input type="number" id="edit_discount" min="0" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
-          <div><label style="font-size:11px; font-weight:bold; color:#718096;">差引後の仕入値</label><div id="edit_netBuy" style="padding:8px 0; text-align:right; font-size:13px; font-weight:bold; color:#2d3748;">¥0</div></div>
+          <div><label style="font-size:11px; font-weight:bold; color:#718096;">総原価</label><div id="edit_netBuy" style="padding:8px 0; text-align:right; font-size:13px; font-weight:bold; color:#2d3748;">¥0</div></div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
           <label style="font-size:11px; font-weight:bold; color:#6b46c1; white-space:nowrap;">販売ポイント(%)</label>
@@ -5774,7 +5774,7 @@ async function syncPatrolData() {
           </td>
           <td style="padding: 12px 8px; text-align: right; vertical-align: middle;">
             <div class="default-data">
-              <div style="font-size:13px; font-weight:bold; color:#4a5568; margin-bottom:2px;">仕入: ¥${Number(b_price).toLocaleString()}${((Number(item.usedPoints) || 0) + (Number(item.discount) || 0)) > 0 ? `<span style="font-size:10px; font-weight:normal; color:#718096;"> (P・値引き ¥${((Number(item.usedPoints) || 0) + (Number(item.discount) || 0)).toLocaleString()} 差引後)</span>` : ''}</div>
+              <div style="font-size:13px; font-weight:bold; color:#4a5568; margin-bottom:2px;">仕入: ¥${Number(b_price + b_exp).toLocaleString()}${(b_exp > 0 || ((Number(item.usedPoints) || 0) + (Number(item.discount) || 0)) > 0) ? `<div style="font-size:10px; font-weight:normal; color:#718096;">仕入値 ¥${Number(item.grossBuyPrice != null ? item.grossBuyPrice : b_price).toLocaleString()}${b_exp > 0 ? ' ＋送料/経費 ¥' + b_exp.toLocaleString() : ''}${((Number(item.usedPoints) || 0) + (Number(item.discount) || 0)) > 0 ? ' −P・値引き ¥' + ((Number(item.usedPoints) || 0) + (Number(item.discount) || 0)).toLocaleString() : ''}</div>` : ''}</div>
               <div style="font-size:13px; font-weight:bold; color:#3182ce;">予定: ¥${Number(est_price).toLocaleString()}</div>
             </div>
             <div class="sales-data" style="font-size:11px;">
@@ -6282,7 +6282,7 @@ async function syncPatrolData() {
     }
     function calcEditProfit() {
       const buyPrice = editNetBuyPrice();
-      const nbEl = document.getElementById('edit_netBuy'); if (nbEl) nbEl.innerText = '¥' + buyPrice.toLocaleString();
+      const nbEl = document.getElementById('edit_netBuy'); if (nbEl) nbEl.innerText = '¥' + (buyPrice + (Number(document.getElementById('edit_expense').value) || 0)).toLocaleString(); // 総原価(UMシートと同じ)
       const expense = Number(document.getElementById('edit_expense').value) || 0;
       const sales = Number(document.getElementById('edit_actualSales').value) || 0;
       const shipping = Number(document.getElementById('edit_actualShipping').value) || 0;
