@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z5">
+  <meta name="sh-build" content="2026-12-15z6">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -4892,6 +4892,7 @@ async function syncPatrolData() {
               <td>
                 <div style="font-size:13px; font-weight:bold; color:#2d3748; margin-bottom:4px;">¥${Number(item.price).toLocaleString()}</div>
                 <div id="sim_comm_${uniqueId}" style="font-size:10px; color:#718096; line-height:1.4;">仕入: ¥${Number(item.cost).toLocaleString()}<br>手数料: ¥${Math.floor(Number(item.price || 0) * (Number(item.feePercent || 10) / 100)).toLocaleString()} / ${item.shipFeeEst ? '送料目安' : 'FBA'}: ¥${Number(item.fbaFee).toLocaleString()}</div>
+                <div style="font-size:11px; font-weight:bold; color:#4a5568; margin-top:2px;">初期値: ${Number(item.followMaxAuto) > 0 ? '¥' + Number(item.followMaxAuto).toLocaleString() : '-'}</div><!-- (15z6) 仕入れの時に登録した販売予定価格 -->
               </td>
               <td style="text-align:center;">
                 <div style="display:flex; align-items:center; justify-content:center;">
