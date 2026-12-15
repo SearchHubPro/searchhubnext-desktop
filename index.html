@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15y">
+  <meta name="sh-build" content="2026-12-15z">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -121,6 +121,8 @@
     .site-btn:active { transform: translateY(1px) scale(0.97); box-shadow: none; background: #f7fafc; }
     /* 🌟(13v)PCの仕入れリスト: 色分けをやめてグレー1色(スマホ13tと同じ)、1つ80×40px・文字13px */
     .site-grid.small { grid-template-columns: repeat(5, 64px); gap: 5px; margin-top: 0; }
+    /* (15z) リサーチリストのグラフは商品名の右に。行の高さを変えない大きさ */
+    .rgraphSide img { height: 140px !important; width: auto !important; max-width: none !important; display: block; }
     .site-grid.small .site-btn { height: 38px; font-size: 12px; border-radius: 8px; }
     .tabs-container { background-color: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; padding: 0 !important; }
     .tabs-container::-webkit-scrollbar { display: none; }
@@ -1420,7 +1422,7 @@
               <th style="width: 40px; text-align:center;"><input type="checkbox" id="checkAllResearcher" onclick="toggleAllResearcherChecks(this)" style="width:18px; height:18px; cursor:pointer;"></th>
               <th style="width: 70px; text-align:center;">画像 / ランク</th>
               <th style="min-width: 250px;">商品名 / ASIN</th>
-              <th style="width: 200px;">検索用キーワード (変更可)</th>
+              <th style="width: 150px;">検索キーワード</th>
               <th style="width: 150px; text-align:right;">価格情報 (予定 / 最安)</th>
               <th style="width: 80px; text-align:center;">操作</th>
             </tr>
@@ -5190,6 +5192,12 @@ async function syncPatrolData() {
           };
         }
         // 夜のヤフオク確認で数えた落札の件数。まだ数えていない行は「未確認」と出す。
+        // (15z) 30日間のドロップ数。保存前に入った商品は「-」
+        function drops30Label(item) {
+          const v = item ? item.drops30 : null;
+          if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '<span style="color:#a0aec0;">-</span>';
+          return `<span style="font-size:15px; color:#2d3748; font-weight:900;">${Number(v)}回</span>`;
+        }
         function marketCountLabel(item) {
           const raw = (item && item.marketCount !== undefined) ? item.marketCount : null;
           if (raw === null || raw === "" || isNaN(Number(raw))) {
@@ -5322,15 +5330,22 @@ async function syncPatrolData() {
                 <div style="font-size:12px; font-weight:bold; color:${rankColor}; margin-top:6px;">${rankText}${rankPlus}ランク</div>
                 </td>
               
-              <td style="max-width:250px; white-space:normal;">
+              <!-- (15z) 商品名の右にグラフ(スナイパーと同じく横に出す。行の高さは変えない) -->
+              <td style="white-space:normal;">
+                <div style="display:flex; gap:12px; align-items:center;">
+                <div style="width:220px; flex:0 0 220px;">
                 <div style="font-size:14px; font-weight:bold; color:#1a365d; line-height:1.4; margin-bottom:8px;">💎 ${escapeHtml(item.title)}</div>
                 <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
                   <span style="background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:bold; font-family:monospace; letter-spacing:0.5px;">${item.asin}</span>
                   <span style="background:${sizeColor}; color:white; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">${escapeHtml(sizeTier)}</span>
                 </div>
+                <div style="margin-top:8px; font-size:13px; font-weight:bold; color:#4a5568;">ドロップ(30日): ${drops30Label(item)}</div>
+                </div>
+                <div id="rgraph_${index}" class="rgraphSide" style="display:none; flex:0 0 auto;"><div class="graphSlot"></div></div>
+                </div>
               </td>
               
-              <td style="vertical-align:middle;">
+              <td style="vertical-align:middle; width:150px; max-width:150px;">
                 <input type="text" id="keyword_${index}" value="${escapeHtml(item.exWord || item.model)}" style="width:100%; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:14px; font-weight:bold; background:#f8fafc; outline:none; box-sizing:border-box;">
               </td>
               
@@ -5359,9 +5374,7 @@ async function syncPatrolData() {
                 </div>
               </td>
             </tr>
-            <tr id="rgraph_${index}" style="display:none;">
-              <td colspan="99" style="background:#f8fafc; padding:10px 16px;"><div class="graphSlot"></div></td>
-            </tr>`;
+`;
           });
           resDiv.innerHTML = html;
         }
