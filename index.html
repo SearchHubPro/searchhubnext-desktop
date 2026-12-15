@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z6">
+  <meta name="sh-build" content="2026-12-16a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -1448,12 +1448,9 @@
         
         <div style="display:flex; gap:8px;">
           <button id="keepaBtn" onclick="updateKeepaInventory()" style="background:#07A27B; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; transition:0.2s;">
-            <i class="fas fa-cloud-download-alt"></i> 在庫更新
+            在庫更新
           </button>
-          
-          <button onclick="loadInventoryPrice()" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">
-            <i class="fas fa-sync-alt"></i> 更新
-          </button>
+          <!-- (16a) 「更新」は消した(在庫更新と重なるため) -->
         </div>
       </div>
       <input type="text" id="price-search-kw" class="search-bar-only" placeholder="ASINや商品名で一発検索..." oninput="invCurrentPage=1; renderInventoryList();">
@@ -4900,8 +4897,8 @@ async function syncPatrolData() {
                   <input type="number" id="sim_price_${uniqueId}" value="${item.price > 0 ? item.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'" oninput="calcSimProfit('${uniqueId}', ${item.cost}, ${item.fbaFee}, ${item.feePercent || 10}, '${item.shipFeeEst ? '送料目安' : 'FBA'}')" style="width:80px; text-align:right; padding:6px; border:1px solid #cbd5e0; border-radius:4px; font-size:14px; font-weight:900; color:#1a365d; outline:none;">${window.INV_SPAPI ? `<span style="font-size:10px; font-weight:bold; color:#4a5568; margin-left:6px;">P</span><input type="number" id="sim_pts_${uniqueId}" min="0" max="50" value="${Number(item.pointsPct) || 0}" title="ポイント率(%)" oninput="document.getElementById('sim_price_${uniqueId}').dispatchEvent(new Event('input'))" style="width:40px; text-align:right; padding:6px 4px; border:1px solid #cbd5e0; border-radius:4px; font-size:13px; font-weight:bold; color:#6b46c1; outline:none; margin-left:2px;"><span style="font-size:10px; font-weight:bold; color:#4a5568; margin-left:1px;">%</span>` : ''}
                 </div>
                 <!-- 🌟(15m)反映ボタンと自動追従はたためる。カート取られのみの時は開いたまま -->
-              ${window.INV_SPAPI ? `<details ${window.PRICE_CART_ONLY ? 'open' : ''} style="margin-top:8px;"><summary style="cursor:pointer; font-size:12px; font-weight:bold; color:#4a5568; padding:6px 2px;">操作を開く${item.autoFollow ? ' <span style="background:#e6f4f1; color:#007A8A; border:1px solid #9fd5cc; padding:1px 6px; border-radius:4px; font-size:10px; margin-left:6px;">自動追従中</span>' : ''}</summary>` : ''}
               ${window.INV_SPAPI ? `<button onclick="spapiSetPriceFromCard('${item.id}','${uniqueId}',this)" style="width:100%; margin-top:8px; padding:8px; border:none; border-radius:6px; background:#2b6cb0; color:#fff; font-size:12px; font-weight:bold; cursor:pointer;">この値段でAmazonに反映</button>` : ''}
+              ${window.INV_SPAPI ? `<details ${window.PRICE_CART_ONLY ? 'open' : ''} style="margin-top:8px;"><summary style="cursor:pointer; font-size:12px; font-weight:bold; color:#4a5568; padding:6px 2px;">操作を開く${item.autoFollow ? ' <span style="background:#e6f4f1; color:#007A8A; border:1px solid #9fd5cc; padding:1px 6px; border-radius:4px; font-size:10px; margin-left:6px;">自動追従中</span>' : ''}</summary>` : ''}
               ${(window.INV_SPAPI && !item.selfShip) ? `<div style="margin-top:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff;">
                 <label style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:bold; color:#2d3748; cursor:pointer;">価格の自動追従<input type="checkbox" id="fl_on_${uniqueId}" ${item.autoFollow ? 'checked' : ''} onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" style="width:18px; height:18px; margin:0;"></label>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
