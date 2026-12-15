@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15s">
+  <meta name="sh-build" content="2026-12-15t">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -4255,7 +4255,7 @@ async function syncPatrolData() {
             // 🌟(15s)今のランキング(Keepaありは stats.current[3] と大カテゴリー、なしはAmazonの表示グループ)
             const curRankNum = noKeepa ? Number((p.__salesRank && p.__salesRank.rank) || 0) : ((p.stats && p.stats.current && p.stats.current[3] > 0) ? p.stats.current[3] : 0);
             const curRankCat = noKeepa ? String((p.__salesRank && p.__salesRank.title) || '') : String((p.categoryTree && p.categoryTree[0] && p.categoryTree[0].name) || '');
-            const rankLineHtml = `<div style="font-size:${'14px'}; color:#4a5568; font-weight:bold; margin:${'6px 0 0'};">ランキング ${curRankNum > 0 ? Number(curRankNum).toLocaleString() + '位' : '-'}${curRankNum > 0 && curRankCat ? '<span style="font-weight:normal; color:#718096;">(' + escapeHtml(curRankCat) + ')</span>' : ''}</div>`;
+            const rankLineHtml = `<div style="display:flex; flex-wrap:wrap; align-items:baseline; min-width:0; column-gap:10px; row-gap:2px;"><span style="font-size:15px; font-weight:bold; color:#718096; white-space:nowrap;">ランキング:</span><span style="font-size:20px; font-weight:900; color:#1a365d; white-space:nowrap;">${curRankNum > 0 ? Number(curRankNum).toLocaleString() + '位' : '-'}</span>${curRankNum > 0 && curRankCat ? '<span style="font-size:14px; color:#718096; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; min-width:0;">(' + escapeHtml(curRankCat) + ')</span>' : ''}</div>`;
             window.__dictNoticeKw = cameFromDict ? kw : "";
             resView.innerHTML = `
               <div style="display:flex; flex-direction:row; gap:24px; align-items:center; background:#fff; border-radius:12px; border:1px solid #e2e8f0; padding:24px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
