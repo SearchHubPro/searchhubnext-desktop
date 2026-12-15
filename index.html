@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z">
+  <meta name="sh-build" content="2026-12-15z1">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -123,6 +123,10 @@
     .site-grid.small { grid-template-columns: repeat(5, 64px); gap: 5px; margin-top: 0; }
     /* (15z) リサーチリストのグラフは商品名の右に。行の高さを変えない大きさ */
     .rgraphSide img { height: 140px !important; width: auto !important; max-width: none !important; display: block; }
+    /* (15z1) リサーチリストの検索キーワード:押すと左へ広がる */
+    .kwWrap { position: relative; height: 44px; }
+    .kwWrap .kwExpand { position: absolute; right: 0; top: 0; width: 100%; height: 44px; transition: width .15s; }
+    .kwWrap .kwExpand:focus { width: 420px; z-index: 30; background: #fff !important; border-color: #3182ce !important; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
     .site-grid.small .site-btn { height: 38px; font-size: 12px; border-radius: 8px; }
     .tabs-container { background-color: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; padding: 0 !important; }
     .tabs-container::-webkit-scrollbar { display: none; }
@@ -5346,7 +5350,8 @@ async function syncPatrolData() {
               </td>
               
               <td style="vertical-align:middle; width:150px; max-width:150px;">
-                <input type="text" id="keyword_${index}" value="${escapeHtml(item.exWord || item.model)}" style="width:100%; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:14px; font-weight:bold; background:#f8fafc; outline:none; box-sizing:border-box;">
+                <!-- (15z1) 押すと左へ広がって全文が見える。外を押すと元の幅に戻る(行の高さ・列の幅は変えない) -->
+                <div class="kwWrap"><input type="text" class="kwExpand" id="keyword_${index}" value="${escapeHtml(item.exWord || item.model)}" style="padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:14px; font-weight:bold; background:#f8fafc; outline:none; box-sizing:border-box;"></div>
               </td>
               
               <td style="text-align:right;">
