@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17u">
+  <meta name="sh-build" content="2026-12-17v">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -802,7 +802,6 @@
         <button id="progress-tab-sniper" onclick="switchProgressScope('sniper')" style="flex:1; padding:8px; border-radius:6px; border:none; font-weight:bold; font-size:12px; cursor:pointer; background:#edf2f7; color:#4a5568;">スナイパー</button>
         <button onclick="loadPatrolProgress()" style="padding:8px 12px; border-radius:6px; border:none; font-weight:bold; font-size:11px; cursor:pointer; background:#edf2f7; color:#4a5568;"><i class="fas fa-sync-alt"></i></button>
         <button id="progress-sync-btn" onclick="syncPatrolTargetsNow()" style="padding:8px 12px; border-radius:6px; border:none; font-weight:bold; font-size:11px; cursor:pointer; background:#3182ce; color:#fff; white-space:nowrap;"><i class="fas fa-link"></i> URL同期</button>
-        <label id="progress-dna-wrap" style="display:none; align-items:center; gap:4px; padding:6px 10px; border-radius:6px; background:#edf2f7; color:#4a5568; font-weight:bold; font-size:11px; white-space:nowrap; cursor:pointer;" title="オフにすると、前回と同じ商品も「前回と同じ」として一覧に並びます(巡回の確認用)"><input type="checkbox" id="progress-dna" onchange="saveWatcherDna(this)"> DNA</label>
         <button id="progress-start-btn" onclick="startWatcherPatrolNow()" style="display:none; padding:8px 12px; border-radius:6px; border:none; font-weight:bold; font-size:11px; cursor:pointer; background:#dd6b20; color:#fff; white-space:nowrap;"><i class="fas fa-play"></i> 巡回開始</button>
       </div>
       <div style="font-size:12px; font-weight:bold; color:#4a5568; margin-bottom:6px;">サイト別進捗(今の巡回サイクル)</div>
@@ -10134,6 +10133,7 @@ async function syncPatrolData() {
     // 🌟【DNAのオン・オフ】ウォッチャーだけ。オン＝前回と同じ商品は出さない(今までどおり)。
     //   オフ＝前回と同じ商品も「前回と同じ」の札付き・既読で一覧に並ぶ(巡回がちゃんと回れているかの確認用)。
     function renderWatcherDnaSwitch(result) {
+      // 🌟(17v)DNAは常にオン。切り替えは消した(本人の方針)
       const wrap = document.getElementById('progress-dna-wrap');
       const cb = document.getElementById('progress-dna');
       if (!wrap || !cb) return;
