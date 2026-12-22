@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-22b">
+  <meta name="sh-build" content="2026-12-22c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -5445,9 +5445,9 @@ async function syncPatrolData() {
               <td style="padding:10px 12px; text-align:center; border-left:4px solid ${borderLeftColor}; font-weight:bold; color:#4a5568;">${isPurchase ? item.date : orderDateLabel(item)}</td>
               <td style="padding:10px 12px; font-family:monospace; font-weight:bold; color:#0369a1;">${escapeHtml(item.asin)}</td>
               <td style="padding:10px 12px; white-space:normal; font-weight:bold; color:#2d3748; line-height:1.4;">${thumbHtml}${nameAndOrder}</td>
-              <td style="padding:10px 12px; text-align:right; font-weight:bold; color:#4a5568;">¥${Number(item.cost).toLocaleString()}</td>
+              <td style="padding:10px 12px; text-align:right; font-weight:bold; color:#4a5568;">¥${Number(item.cost).toLocaleString()}${!isPurchase && Number(item.estPrice) > 0 ? `<div style="font-size:10px; font-weight:normal; color:#718096; margin-top:2px;">初期値 ¥${Number(item.estPrice).toLocaleString()}</div>` : ''}</td>
               <td style="padding:10px 12px; text-align:right; font-weight:bold; color:#1a365d;">¥${Number(item.sales).toLocaleString()}${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}</td>
-              <td style="padding:10px 12px; text-align:right; font-weight:900; color:${item.estimated && item.profit >= 0 ? '#b7791f' : profitColor}; font-size:13px;">¥${Number(item.profit).toLocaleString()}${item.estimated ? '<div style="font-size:9px; color:#b7791f;">(見込)</div>' : ''}${!isPurchase && item.estimated ? selfShipNote(item) : ''}</td>
+              <td style="padding:10px 12px; text-align:right; font-weight:900; color:${item.estimated && item.profit >= 0 ? '#b7791f' : profitColor}; font-size:13px;">¥${Number(item.profit).toLocaleString()}${item.estimated ? '<div style="font-size:9px; color:#b7791f;">(見込)</div>' : ''}${!isPurchase && Number(item.sales) > 0 ? `<div style="font-size:10px; font-weight:normal; color:#718096; margin-top:2px;">利益率 ${Math.floor(Number(item.profit) / Number(item.sales) * 100)}%</div>` : ''}${!isPurchase && item.estimated ? selfShipNote(item) : ''}</td>
             </tr>`;
           });
           listDiv.innerHTML = html;
