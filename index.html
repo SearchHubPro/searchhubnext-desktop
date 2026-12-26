@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27b">
+  <meta name="sh-build" content="2026-12-27c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -4635,7 +4635,7 @@ async function syncPatrolData() {
             })();
             // 💡 1. 写真をデカく！
             let imgHtml = '<div style="width:160px; height:160px; background:#f8fafc; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:14px; color:#999; border:1px solid #e2e8f0; flex-shrink:0;">No Img</div>';
-            if (imageUrl) imgHtml = `<div style="width:160px; height:160px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:8px; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.05);"><img src="${imageUrl}" style="width:100%; height:100%; object-fit:contain;"></div>`;
+            if (imageUrl) imgHtml = `<div onclick="showKeepaGraphModal('${asin}')" title="押すとKeepaのグラフが真ん中に出ます" style="width:160px; height:160px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:8px; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.05); cursor:pointer;"><img src="${imageUrl}" style="width:100%; height:100%; object-fit:contain;"></div>`;
             // 🚀 【通信待ちゼロ！完全爆速版】自在庫（現在庫）の個数を計算するロジック
             let ownInventoryCount = 0;
             let targetAsin = String(asin).trim().toUpperCase();
@@ -4689,6 +4689,7 @@ async function syncPatrolData() {
                 </div>
               </div>
               ${noKeepa ? '<div style="font-size: 11px; color: #718096; text-align: right; margin-bottom: 8px; padding-right: 4px;">※Amazonの今の情報だけを出しています。Keepaに入ると、相場・鉄板値・売れ行きも出ます</div>' : '<div style="height:8px;"></div>'}
+              <div style="margin:0 0 10px;"><button onclick="loadResearchRivals('${asin}', this)" style="width:100%; max-width:420px; padding:8px 10px; border:1px solid #cbd5e0; border-radius:6px; background:#fff; font-size:12px; font-weight:bold; color:#1a365d; cursor:pointer; text-align:left;">ライバルセラー確認 ▼</button></div>
               <div class="market-price-container" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;">
                 ${noKeepa ? `<div class="market-price-card" style="background:#f7fafc; border:1px solid #e2e8f0; padding:14px 8px; border-radius:8px; text-align:center;">
                   <div style="font-size:12px; color:#4a5568; font-weight:bold; margin-bottom:6px;">ランキング</div>
@@ -5708,7 +5709,7 @@ async function syncPatrolData() {
             }
             // 画像も少しだけ大きくしといたで
             // 🌟 押したらKeepaのグラフが下に開く(1画像1トークン。押すまでは読まない)
-            let imgHtml = `<div onclick="showKeepaGraphModal('${item.asin}')" title="押すとKeepaのグラフが真ん中に出ます" style="width:60px; height:60px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; margin:0 auto; cursor:pointer; position:relative;">
+            let imgHtml = `<div onclick="toggleKeepaGraph('${item.asin}','rgraph_${index}')" title="押すとKeepaのグラフが開きます" style="width:60px; height:60px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; margin:0 auto; cursor:pointer; position:relative;">
               <img src="${imgUrl}" style="width:100%; height:100%; object-fit:contain;" onerror="this.onerror=null;this.src='${fallbackAsinImg}';">
               <span style="position:absolute; right:-2px; bottom:-2px; background:#55a676; color:#fff; font-size:8px; font-weight:bold; padding:1px 3px; border-radius:4px;">📈</span>
             </div>`;
@@ -7771,7 +7772,6 @@ async function syncPatrolData() {
             <div style="font-size:12px; font-weight:bold; color:#4a5568; margin-top:4px;">
               出品者: ${offersLabel(item.usedOffers)}
             </div>
-            <div style="margin-top:4px; max-width:240px; margin-left:auto;"><button onclick="loadResearchRivals('${item.asin}', this)" style="width:100%; margin-top:6px; padding:6px; border:1px solid #cbd5e0; border-radius:4px; background:#fff; font-size:11px; font-weight:bold; color:#1a365d; cursor:pointer; text-align:left;">ライバルセラー確認 ▼</button></div>
             <div style="font-size:12px; font-weight:bold; color:#4a5568; margin-top:2px;">
               値動き: ${trendCell(item)}
             </div>
