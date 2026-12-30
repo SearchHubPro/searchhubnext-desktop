@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-30g">
+  <meta name="sh-build" content="2026-12-30h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     try { if (localStorage.getItem('sh_dark_mode') === '1') document.documentElement.classList.add('sh-dark'); } catch (e) {}
@@ -5811,7 +5811,7 @@ async function syncPatrolData() {
                 <div style="font-size:12px; color:#718096; font-weight:bold; border-top:1px dashed #e2e8f0; padding-top:6px; line-height:1.5;">
                   最安売: <span style="font-size:14px; color:#4a5568; font-weight:900;">¥${Number(item.minUsed).toLocaleString()}</span><br>
                   最安仕: <span style="font-size:14px; color:#2b6cb0; font-weight:900;">¥${Number(item.minBuyPrice).toLocaleString()}</span><br>
-                  出品者: <span style="font-size:14px;">${offersLabel(item.usedOffers)}</span><br>
+                  出品者: <span style="font-size:14px;">${offersLabel(item.usedOffers, true)}</span><br>
                   近いライバル: <span style="font-size:14px;">${closeRivalsLabel(item)}</span><br>
                   値動き: <span style="font-size:14px;">${trendCell(item)}</span><br>
                   ヤフオク落札(仕入値以下): <span style="font-size:14px;">${marketCountLabel(item)}</span>
@@ -9831,11 +9831,11 @@ async function syncPatrolData() {
       const v = Number(item.closeRivals), color = v >= 5 ? '#c53030' : (v <= 2 ? '#2f855a' : '#4a5568');
       return '<span style="color:' + color + '; font-weight:900;">' + v + (item.closeRivalsMore ? '人以上' : '人') + '</span>';
     }
-    function offersLabel(n) {
+    function offersLabel(n, noRed) { // (30h)noRed=赤を使わない(リサーチリスト。赤は近いライバルだけ。本人の指示)
       if (n === null || n === undefined || n === "") return '<span style="color:#a0aec0;">-</span>';
       const v = Number(n);
       if (!isFinite(v)) return '<span style="color:#a0aec0;">-</span>';
-      const color = v <= 2 ? "#2f855a" : (v >= 8 ? "#c53030" : "#4a5568");
+      const color = v <= 2 ? "#2f855a" : (v >= 8 && !noRed ? "#c53030" : "#4a5568");
       return '<span style="color:' + color + '; font-weight:900;">' + v + '人</span>';
     }
     function getManagerApiUrl() {
